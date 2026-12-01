@@ -100,9 +100,18 @@ footer .hbtn span{font-size:13px;color:var(--muted);overflow-wrap:anywhere}
 .pickme{display:block;width:100%;text-align:left;margin-top:8px}
 .hitme{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:0 0 6px}
 .hide{display:none}
+/* Until the teams arrive: a loading card instead of an empty page (no filters, search or bottom card yet). */
+body.loading #filters,body.loading .find,body.loading footer{display:none}
+.loadcard{display:flex;align-items:center;gap:14px;margin-top:16px}
+.loadcard strong{display:block;font-size:17px}
+.loadcard span{display:block;color:var(--muted);font-size:14px;margin-top:2px}
+.loadcard .btn{margin-top:10px}
+.spin{flex:0 0 auto;width:28px;height:28px;border:3px solid var(--bar);border-top-color:var(--red);border-radius:50%;animation:spin .9s linear infinite}
+@keyframes spin{to{transform:rotate(360deg)}}
+@media (prefers-reduced-motion:reduce){.spin{animation:none}}
 </style>
 </head>
-<body>
+<body class="loading">
 <header>
   <p class="kicker">Life.Church Edmond · Host Team</p>
   <div class="row"><h1>Christmas Teams</h1><button class="refresh hide" id="refresh" type="button">Try Again</button></div>
@@ -116,7 +125,7 @@ footer .hbtn span{font-size:13px;color:var(--muted);overflow-wrap:anywhere}
 <nav class="chips" id="chips" aria-label="Service times"></nav>
 <p class="label">Team</p>
 <nav class="chips tchips" id="tchips" aria-label="Teams"></nav></div></div>
-<main id="main"></main>
+<main id="main"><section class="card loadcard" id="loadcard" role="status"><div class="spin" aria-hidden="true"></div><div><strong id="loadtitle">Loading the teams…</strong><span id="loadsub">This takes a few seconds.</span></div></section></main>
 <footer><section class="help" aria-labelledby="help-h"><h2 id="help-h">Need to change your spot?</h2><p>Reach out to Host Team staff. We’re glad to help!</p>
 <div class="hacts"><a class="hbtn" href="tel:+14056885433"><b>Call 405-688-5433</b><span>Ask for Host Team staff</span></a>
 <a class="hbtn" href="mailto:edmondhostteamteam@life.church"><b>Email Host Team Staff</b><span>edmondhostteamteam@life.church</span></a></div></section></footer>
@@ -445,12 +454,22 @@ function got(d) {
 }
 function refreshFailed() {
   failed = true;
+  if (!DATA) { loadFailed(); return; }
   document.getElementById("refresh").classList.remove("hide");
   showStatus(DATA ? "Couldn’t check for updates. Showing teams as of " + when(DATA.updated) + "." : "Couldn’t load the teams. Check your signal and tap Try Again.", true);
 }
 // The header shows no time while things are fresh (the page updates itself). A note shows only while loading, after a
 // failed check, or when the teams on screen are more than 15 minutes old (the sheet couldn't be read for a while).
 var failed = false, STALE_MS = 15 * 60000;
+// The first load failed: say so in the loading card, with Try Again right there.
+function loadFailed() {
+  var c = document.getElementById("loadcard"); if (!c) return;
+  c.innerHTML = '<div><strong>Couldn’t load the teams</strong><span>Check your signal, then tap Try Again.</span><button type="button" class="btn red" id="loadretry">Try Again</button></div>';
+  document.getElementById("loadretry").addEventListener("click", function () {
+    c.innerHTML = '<div class="spin" aria-hidden="true"></div><div><strong>Loading the teams…</strong><span>This takes a few seconds.</span></div>';
+    failed = false; checkNow();
+  });
+}
 function showStatus(text, warn) { var e = document.getElementById("updated"); e.textContent = text || ""; e.classList.toggle("hide", !text); e.classList.toggle("warn", !!warn); }
 function setStatus() {
   if (failed) return;
@@ -474,6 +493,7 @@ window.addEventListener("pageshow", backAgain);
 window.addEventListener("online", function () { checkNow(); });
 document.getElementById("refresh").addEventListener("click", function () { checkNow(); });
 function start() {
+  document.body.classList.remove("loading");
   cur = WANT === "ALL" ? "ALL" : DATA.services.some(function (s) { return s.key === WANT; }) ? WANT : defaultKey();
   team = allTeams().filter(function (n) { return WANT_TEAM && slug(n) === WANT_TEAM; })[0] || "";
   me = String(WANT_ME || "").replace(/\s+/g, " ").trim().slice(0, 80);
@@ -481,7 +501,7 @@ function start() {
 }
 if (DATA) { lastCheck = Date.now(); start(); }
 else {
-  showStatus("Loading the teams…", false);
+  if (WANT_ME) document.getElementById("loadtitle").textContent = "Loading your spots…";
   lastCheck = Date.now();   // the first load counts as a check, so opening the page doesn't ask twice
   // One automatic retry after 3 seconds, then Try Again (the 2-minute checks keep trying too).
   var first = function (d) { lastCheck = Date.now(); if (!DATA) { DATA = d; start(); } };
