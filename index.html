@@ -69,9 +69,12 @@ li:first-child{border-top:0}
 footer{color:var(--muted);font-size:13px;text-align:center;padding:0 24px 32px}
 footer a{color:var(--red);font-weight:600;overflow-wrap:anywhere}
 .card.me{margin-top:14px}
+#backbar{padding:12px 16px 0}
+#backbar .back{padding:0;margin:0}
 .me h2{margin:2px 0 0;font-size:22px;line-height:1.25}
 .me .kick{display:block;font-size:12px;font-weight:700;letter-spacing:.05em;text-transform:uppercase;color:var(--muted)}
-.acts{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
+.acts{display:grid;grid-template-columns:repeat(auto-fit,minmax(128px,1fr));gap:8px;margin-top:12px}
+.acts .btn{font-size:14px;padding:8px 10px;white-space:nowrap}
 .btn{display:inline-flex;align-items:center;justify-content:center;min-height:44px;padding:8px 14px;border-radius:999px;border:1px solid var(--line);background:#fff;color:var(--ink);font:inherit;font-size:15px;font-weight:600;text-decoration:none;cursor:pointer}
 .btn.red{background:var(--red);border-color:var(--red);color:#fff}
 .back{display:block;background:none;border:0;padding:0 0 10px;margin:-4px 0 4px;min-height:44px;color:var(--red);font:inherit;font-size:16px;font-weight:600;cursor:pointer;text-align:left}
@@ -90,6 +93,7 @@ footer a{color:var(--red);font-weight:600;overflow-wrap:anywhere}
   <div class="row"><h1>Christmas Teams</h1><button class="refresh" id="refresh" type="button">Refresh</button></div>
   <p id="updated">Life.Church Edmond Host Team</p>
 </header>
+<div id="backbar" class="hide"><button type="button" class="back" id="backme">‹ Back to your spots</button></div>
 <div class="find"><input type="search" id="q" placeholder="Find a name" aria-label="Find a name" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false"></div>
 <div id="filters">
 <button type="button" class="ftoggle" id="ftoggle" aria-expanded="false" aria-controls="fpanel"><span class="fsum"><small>Showing</small><b id="fsum"></b></span><span class="fbtn" id="fbtn">Filter <i aria-hidden="true">▾</i></span></button>
@@ -107,6 +111,7 @@ var WANT_TEAM = String(new URLSearchParams(location.search).get("t") || "").toLo
 var WANT_ME = String(new URLSearchParams(location.search).get("me") || "").replace(/\/+$/, "");   // ?me=Jane+Smith opens that person's spots
 var SHARE_BASE = "https://edmondhostteam-afk.github.io/christmas-teams/";   // the link volunteers get
 var me = "";        // the name whose spots are showing, or "" for the usual page
+var fromMe = "";    // set when a team was opened from someone's spots, so the page offers a way back
 var cur = null;     // a service key, or "ALL" for every service time
 var team = "";      // a team name, or "" for every team
 var TEAM_ORDER = ["Parking", "Greeter", "Usher", "Hospitality", "Prep", "Coach", "Candle Coordinators", "Team Hospitality Coordinator", "Teardown & Reset"];
@@ -333,7 +338,22 @@ function renderMe() {
 function meUrl(n) { return SHARE_BASE + "?me=" + encodeURIComponent(n).replace(/%20/g, "+"); }
 function setAddress(q) { try { history.replaceState(null, "", location.pathname + q); } catch (e) {} }
 function showMe(n) { me = n; document.getElementById("q").value = ""; setAddress("?me=" + encodeURIComponent(n).replace(/%20/g, "+")); render(); window.scrollTo(0, 0); }
-function leaveMe() { me = ""; setAddress(""); }
+function leaveMe() { me = ""; fromMe = ""; setAddress(""); }
+// See the team: open that team at that service, with a way back (the link at the top, or the phone's back gesture).
+function openTeamFromMe(k, t) {
+  var name = (findMe(me)[0] || {}).name || me;
+  me = ""; fromMe = name;
+  try { history.pushState({ me: name }, "", location.pathname + "?s=" + encodeURIComponent(k) + "&t=" + slug(t)); } catch (e) {}
+  pick(k, t);
+}
+function backToMe() { var n = fromMe; fromMe = ""; showMe(n); }
+document.getElementById("backme").addEventListener("click", function () {
+  if (history.state && history.state.me) history.back(); else backToMe();
+});
+window.addEventListener("popstate", function (e) {
+  if (fromMe) { backToMe(); return; }
+  if (e.state && e.state.me) { fromMe = ""; showMe(e.state.me); }
+});
 function shareMe() {
   var found = findMe(me); if (found.length !== 1) return;
   var url = meUrl(found[0].name), b = document.getElementById("share");
@@ -355,10 +375,11 @@ function render() {
   var q = document.getElementById("q").value.trim();
   document.getElementById("filters").classList.toggle("hide", !!q || !!me);
   document.querySelector(".find").classList.toggle("hide", !!me && !q);   // no search bar on a personal page
+  document.getElementById("backbar").classList.toggle("hide", !!me || !fromMe);
   document.getElementById("main").innerHTML = q.length >= 2 ? renderSearch(q) : me ? renderMe() : rememberedCard() + renderService();
   Array.prototype.forEach.call(document.querySelectorAll("[data-open]"), function (b) { b.addEventListener("click", function () { pick(b.getAttribute("data-open"), null); }); });
   Array.prototype.forEach.call(document.querySelectorAll("[data-me]"), function (b) { b.addEventListener("click", function () { showMe(b.getAttribute("data-me")); }); });
-  Array.prototype.forEach.call(document.querySelectorAll("[data-team]"), function (b) { b.addEventListener("click", function () { var k = b.getAttribute("data-svc"), t = b.getAttribute("data-team"); leaveMe(); pick(k, t); }); });
+  Array.prototype.forEach.call(document.querySelectorAll("[data-team]"), function (b) { b.addEventListener("click", function () { openTeamFromMe(b.getAttribute("data-svc"), b.getAttribute("data-team")); }); });
   var x = document.getElementById("notme"); if (x) x.addEventListener("click", function () { leaveMe(); render(); window.scrollTo(0, 0); });
   var sh = document.getElementById("share"); if (sh) sh.addEventListener("click", shareMe);
   Array.prototype.forEach.call(document.querySelectorAll("[data-cal]"), function (b) { b.addEventListener("click", function () { openCal(+b.getAttribute("data-cal")); }); });
