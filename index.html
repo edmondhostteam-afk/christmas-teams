@@ -67,6 +67,19 @@ li:first-child{border-top:0}
 .hit span{color:var(--muted);font-size:14px}
 .empty{color:var(--muted);text-align:center;padding:20px 8px}
 footer{color:var(--muted);font-size:13px;text-align:center;padding:0 24px 32px}
+footer a{color:var(--red);font-weight:600;overflow-wrap:anywhere}
+.me h2{margin:2px 0 0;font-size:22px;line-height:1.25}
+.me .kick{display:block;font-size:12px;font-weight:700;letter-spacing:.05em;text-transform:uppercase;color:var(--muted)}
+.acts{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
+.btn{display:inline-flex;align-items:center;justify-content:center;min-height:44px;padding:8px 14px;border-radius:999px;border:1px solid var(--line);background:#fff;color:var(--ink);font:inherit;font-size:15px;font-weight:600;text-decoration:none;cursor:pointer}
+.btn.red{background:var(--red);border-color:var(--red);color:#fff}
+.link{background:none;border:0;padding:10px 0 0;min-height:44px;color:var(--red);font:inherit;font-size:15px;font-weight:600;cursor:pointer;text-align:left}
+.spot h3{margin:0;font-size:18px;line-height:1.3}
+.spot dl{margin:10px 0 0;display:grid;grid-template-columns:auto minmax(0,1fr);gap:6px 12px;font-size:15px}
+.spot dt{color:var(--muted)}
+.spot dd{margin:0;font-weight:600;overflow-wrap:anywhere}
+.pickme{display:block;width:100%;text-align:left;margin-top:8px}
+.hitme{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:0 0 6px}
 .hide{display:none}
 </style>
 </head>
@@ -83,12 +96,15 @@ footer{color:var(--muted);font-size:13px;text-align:center;padding:0 24px 32px}
 <p class="label">Team</p>
 <nav class="chips tchips" id="tchips" aria-label="Teams"></nav></div></div>
 <main id="main"></main>
-<footer>Read only. To change a spot, reach out to your coach or the Host Team.</footer>
+<footer>To change a spot, reach out to the staff at <a href="mailto:edmondhostteamteam@life.church">edmondhostteamteam@life.church</a></footer>
 <script>
 var DATA = null;   // null on the Google Site copy, which fetches it from DATA_URL
 var DATA_URL = "https://script.google.com/macros/s/AKfycbxQh7Fpin-4T6veKJG9H_hzHCWuzQEfNu4X5tfmKr3e6fP0fDewqMp8mh4uZlJWYfBn/exec";
 var WANT = String(new URLSearchParams(location.search).get("s") || "").toUpperCase().replace(/\s+/g, "");
 var WANT_TEAM = String(new URLSearchParams(location.search).get("t") || "").toLowerCase().replace(/[^a-z]+/g, "");
+var WANT_ME = String(new URLSearchParams(location.search).get("me") || "");   // ?me=Jane+Smith opens that person's spots
+var SHARE_BASE = "https://edmondhostteam-afk.github.io/christmas-teams/";   // the link volunteers get
+var me = "";        // the name whose spots are showing, or "" for the usual page
 var cur = null;     // a service key, or "ALL" for every service time
 var team = "";      // a team name, or "" for every team
 var TEAM_ORDER = ["Parking", "Greeter", "Usher", "Hospitality", "Prep", "Coach", "Candle Coordinators", "Team Hospitality Coordinator", "Teardown & Reset"];
@@ -211,17 +227,132 @@ function renderSearch(q) {
     var n = norm(l.name); if (n && w.every(function (x) { return n.split(" ").some(function (p) { return p.indexOf(x) === 0; }); })) hits.push({ s: s, t: t, l: l });
   }); }); });
   if (!hits.length) return '<section class="card"><p class="empty">No one by that name on the sheets yet.</p></section>';
-  return '<section class="card">' + hits.map(function (h) {
+  var people = [], seen = {};
+  hits.forEach(function (h) { var k = norm(h.l.name); if (!seen[k]) { seen[k] = 1; people.push(h.l.name); } });
+  var mine = people.slice(0, 6).map(function (n) { return '<button type="button" class="btn red pickme" data-me="' + esc(n) + '">See all spots for ' + esc(n) + " ›</button>"; }).join("");
+  return '<section class="card">' + mine + "</section>" + '<section class="card">' + hits.map(function (h) {
     return '<span class="hit"><b>' + esc(h.l.name) + "</b><span>" + esc(h.s.day + ", " + h.s.time) + ": " + esc(h.t.name) + ", " + esc(h.l.label) + (h.l.arrive ? " (arrive " + esc(h.l.arrive) + ")" : " (huddle " + esc(h.s.huddle) + ")") + "</span></span>";
   }).join("") + "</section>";
+}
+
+// ---- Your spots: one person's spots at every service (?me=Jane+Smith) ----
+// Nicknames that don't start the same way as the full name. Anything that does (Chris, Matt, Kristi) already matches.
+var NICK = { jim: "james", jimmy: "james", jamie: "james", bill: "william", billy: "william", will: "william", bob: "robert", bobby: "robert", rob: "robert",
+  rick: "richard", rich: "richard", dick: "richard", mike: "michael", liz: "elizabeth", beth: "elizabeth", betsy: "elizabeth", libby: "elizabeth",
+  kathy: "katherine", kate: "katherine", katie: "katherine", cathy: "catherine", becky: "rebecca", maggie: "margaret", peggy: "margaret", meg: "margaret",
+  joe: "joseph", joey: "joseph", tony: "anthony", chuck: "charles", charlie: "charles", eddie: "edward", ted: "edward", andy: "andrew", drew: "andrew",
+  patty: "patricia", trish: "patricia", debbie: "deborah", sue: "susan", suzy: "susan", cindy: "cynthia", vicki: "victoria", vicky: "victoria",
+  abby: "abigail", jenny: "jennifer", dave: "david", larry: "lawrence", tom: "thomas", tommy: "thomas", sandy: "sandra", pam: "pamela", barb: "barbara",
+  nate: "nathan", sam: "samuel", ben: "benjamin", hank: "henry", jack: "john", johnny: "john", jon: "jonathan", kim: "kimberly", steve: "steven", stephen: "steven" };
+function firstKey(w) { return NICK[w] || w; }
+function sameFirst(a, b) { if (!a || !b) return false; var x = firstKey(a), y = firstKey(b); return x === y || a.indexOf(b) === 0 || b.indexOf(a) === 0 || x.indexOf(y) === 0 || y.indexOf(x) === 0; }
+// Does the name on the sheet belong to the person in the link? First names match (or nickname), and the link's last name is one of the sheet name's other words.
+function nameMatches(sheetName, wanted) {
+  var a = norm(sheetName).split(" ").filter(Boolean), w = norm(wanted).split(" ").filter(Boolean);
+  if (!a.length || !w.length) return false;
+  if (a.join(" ") === w.join(" ")) return true;
+  if (w.length === 1) return a.some(function (p) { return p === w[0]; });
+  return sameFirst(a[0], w[0]) && a.slice(1).indexOf(w[w.length - 1]) >= 0;
+}
+// Every spot for the wanted name, grouped by the name as written on the sheet. An exact match wins over close ones.
+function findMe(wanted) {
+  var by = {}, order = [];
+  DATA.services.forEach(function (s) { s.teams.forEach(function (t) { t.lines.forEach(function (l) {
+    if (l.name && l.name !== "Filled" && nameMatches(l.name, wanted)) { var k = norm(l.name); if (!by[k]) { by[k] = { name: l.name, spots: [] }; order.push(k); } by[k].spots.push({ s: s, t: t, l: l }); }
+  }); }); });
+  var exact = norm(wanted);
+  if (by[exact]) return [by[exact]];
+  return order.map(function (k) { return by[k]; });
+}
+function arriveFor(x) { return x.l.arrive ? { when: x.l.arrive, what: "Arrive" } : { when: x.s.huddle, what: "Team huddle" }; }
+function leadersFor(x) { return x.t.lines.filter(function (l) { return l.leader && l.name && l !== x.l; }).map(function (l) { return l.name; }); }
+
+// A calendar file for the phone to add. Times are Central (UTC-6 in December).
+function icsStamp(date, time) {
+  var m = String(time).match(/(\d+):(\d+)\s*(AM|PM)/i), p = date.split("-");
+  var d = new Date(Date.UTC(+p[0], +p[1] - 1, +p[2], (+m[1] % 12) + (/pm/i.test(m[3]) ? 12 : 0) + 6, +m[2]));
+  return d.toISOString().replace(/[-:]/g, "").replace(/\.\d+/, "");
+}
+function icsText(s) { return String(s).replace(/\\/g, "\\\\").replace(/([,;])/g, "\\$1").replace(/\n/g, "\\n"); }
+function icsFor(spots) {
+  var out = ["BEGIN:VCALENDAR", "VERSION:2.0", "PRODID:-//Life.Church Edmond Host Team//Christmas Teams//EN", "CALSCALE:GREGORIAN", "METHOD:PUBLISH"];
+  spots.forEach(function (x) {
+    var a = arriveFor(x), start = icsStamp(x.s.date, a.when);
+    var st = Date.parse(start.replace(/(\d{4})(\d{2})(\d{2})T(\d{2})(\d{2})(\d{2})Z/, "$1-$2-$3T$4:$5:$6Z"));
+    var d = icsDiff(x), e = new Date(st + (d > 0 ? d + 90 : 60) * 60000).toISOString().replace(/[-:]/g, "").replace(/\.\d+/, "");
+    out.push("BEGIN:VEVENT", "UID:" + x.s.key + "-" + slug(x.t.name) + "-" + x.l.num + "@christmas-teams", "DTSTAMP:" + new Date().toISOString().replace(/[-:]/g, "").replace(/\.\d+/, ""),
+      "DTSTART:" + start, "DTEND:" + e, "SUMMARY:" + icsText("Host Team: " + x.t.name + " (" + x.l.label + ")"),
+      "LOCATION:" + icsText("Life.Church Edmond, 4600 E 2nd St, Edmond, OK 73034"),
+      "DESCRIPTION:" + icsText(a.what + " at " + a.when + ". " + svcName(x.s) + " service. Questions: edmondhostteamteam@life.church"), "END:VEVENT");
+  });
+  out.push("END:VCALENDAR");
+  return out.join("\r\n");
+}
+// Minutes from the arrive time to the service start (so the event runs until about 90 minutes after the service starts).
+function icsDiff(x) { var a = arriveFor(x), m = String(a.when).match(/(\d+):(\d+)\s*(AM|PM)/i), n = String(x.s.time).match(/(\d+):(\d+)\s*(AM|PM)/i);
+  var mins = function (q) { return ((+q[1] % 12) + (/pm/i.test(q[3]) ? 12 : 0)) * 60 + +q[2]; }; return Math.max(0, mins(n) - mins(m)); }
+function calLink(spots, text, cls) { return '<a class="btn' + (cls ? " " + cls : "") + '" href="data:text/calendar;charset=utf-8,' + encodeURIComponent(icsFor(spots)) + '" download="christmas-serving.ics">' + esc(text) + "</a>"; }
+
+function spotCard(x) {
+  var a = arriveFor(x), leads = leadersFor(x);
+  return '<section class="card spot"><h3>' + esc(svcName(x.s)) + (x.s.peak ? '<span class="pill peak">Peak</span>' : "") + "</h3><dl>"
+    + "<dt>Team</dt><dd>" + esc(x.t.name) + "</dd>"
+    + "<dt>Spot</dt><dd>" + (x.l.leader ? '<span class="star" style="color:var(--gold)">★</span> ' : "") + esc(x.l.label) + "</dd>"
+    + "<dt>" + esc(a.what) + "</dt><dd>" + esc(a.when) + "</dd>"
+    + (leads.length ? "<dt>" + (leads.length > 1 ? "Leaders" : "Leader") + "</dt><dd>" + esc(leads.join(", ")) + "</dd>" : "")
+    + "<dt>Team so far</dt><dd>" + x.t.filled + " of " + x.t.total + " spots filled</dd></dl>"
+    + '<div class="acts">' + calLink([x], "Add to Calendar") + '<button type="button" class="btn" data-svc="' + esc(x.s.key) + '" data-team="' + esc(x.t.name) + '">See the team ›</button></div></section>';
+}
+
+function renderMe() {
+  var found = findMe(me);
+  if (!found.length) return '<section class="card me"><span class="kick">Your spots</span><h2>' + esc(me) + "</h2>"
+    + '<p class="meta">We don’t see you on the sheets yet. If you signed up, you may not be placed yet. Check back soon, or reach out to the staff at <a href="mailto:edmondhostteamteam@life.church" style="color:var(--red);font-weight:600">edmondhostteamteam@life.church</a>.</p>'
+    + '<button type="button" class="link" id="notme">See everyone’s spots ›</button></section>';
+  if (found.length > 1) return '<section class="card me"><span class="kick">Your spots</span><h2>Which one are you?</h2>'
+    + found.map(function (p) { return '<button type="button" class="btn pickme" data-me="' + esc(p.name) + '">' + esc(p.name) + " (" + p.spots.length + (p.spots.length === 1 ? " spot" : " spots") + ")</button>"; }).join("")
+    + '<button type="button" class="link" id="notme">See everyone’s spots ›</button></section>';
+  var p = found[0], n = p.spots.length;
+  remember(p.name);
+  return '<section class="card me"><span class="kick">Your spots</span><h2>' + esc(p.name) + "</h2>"
+    + '<p class="meta">' + n + (n === 1 ? " spot" : " spots") + " this Christmas. Thank you for serving!</p>"
+    + '<div class="acts">' + (n > 1 ? calLink(p.spots, "Add all to Calendar", "red") : "") + '<button type="button" class="btn" id="share">Share my link</button></div>'
+    + '<button type="button" class="link" id="notme">Not you? See everyone’s spots ›</button></section>'
+    + p.spots.map(spotCard).join("");
+}
+
+// The link for this person's spots, and the address bar while their spots show (so a reload or a saved bookmark keeps them).
+function meUrl(n) { return SHARE_BASE + "?me=" + encodeURIComponent(n).replace(/%20/g, "+"); }
+function setAddress(q) { try { history.replaceState(null, "", location.pathname + q); } catch (e) {} }
+function showMe(n) { me = n; document.getElementById("q").value = ""; setAddress("?me=" + encodeURIComponent(n).replace(/%20/g, "+")); render(); window.scrollTo(0, 0); }
+function leaveMe() { me = ""; setAddress(""); }
+function shareMe() {
+  var found = findMe(me); if (found.length !== 1) return;
+  var url = meUrl(found[0].name), b = document.getElementById("share");
+  if (navigator.share) { navigator.share({ title: "My Christmas serving spots", url: url }).catch(function () {}); return; }
+  var done = function () { b.textContent = "Link copied"; setTimeout(function () { b.textContent = "Share my link"; }, 2000); };
+  if (navigator.clipboard) navigator.clipboard.writeText(url).then(done, function () { prompt("Copy your link:", url); }); else prompt("Copy your link:", url);
+}
+// This phone remembers whose spots it last showed, and offers them at the top of the usual page.
+function remember(n) { try { localStorage.setItem("christmasTeams.me", n); } catch (e) {} }
+function forget() { try { localStorage.removeItem("christmasTeams.me"); } catch (e) {} }
+function remembered() { try { return localStorage.getItem("christmasTeams.me") || ""; } catch (e) { return ""; } }
+function rememberedCard() {
+  var n = remembered(); if (!n || team) return "";
+  if (!findMe(n).length) return "";
+  return '<button type="button" class="card btn red pickme" style="border-radius:16px;justify-content:space-between" data-me="' + esc(n) + '">Your spots, ' + esc(n) + " <span>›</span></button>";
 }
 
 function render() {
   if (!DATA) return;   // still loading, or the first load failed
   var q = document.getElementById("q").value.trim();
-  document.getElementById("filters").classList.toggle("hide", !!q);
-  document.getElementById("main").innerHTML = q.length >= 2 ? renderSearch(q) : renderService();
+  document.getElementById("filters").classList.toggle("hide", !!q || !!me);
+  document.getElementById("main").innerHTML = q.length >= 2 ? renderSearch(q) : me ? renderMe() : rememberedCard() + renderService();
   Array.prototype.forEach.call(document.querySelectorAll("[data-open]"), function (b) { b.addEventListener("click", function () { pick(b.getAttribute("data-open"), null); }); });
+  Array.prototype.forEach.call(document.querySelectorAll("[data-me]"), function (b) { b.addEventListener("click", function () { showMe(b.getAttribute("data-me")); }); });
+  Array.prototype.forEach.call(document.querySelectorAll("[data-team]"), function (b) { b.addEventListener("click", function () { var k = b.getAttribute("data-svc"), t = b.getAttribute("data-team"); leaveMe(); pick(k, t); }); });
+  var x = document.getElementById("notme"); if (x) x.addEventListener("click", function () { forget(); leaveMe(); render(); window.scrollTo(0, 0); });
+  var sh = document.getElementById("share"); if (sh) sh.addEventListener("click", shareMe);
   if (!q) renderChips();
   document.getElementById("updated").textContent = "Updated " + when(DATA.updated) + ".";
 }
@@ -254,6 +385,7 @@ document.getElementById("refresh").addEventListener("click", function () {
 function start() {
   cur = WANT === "ALL" ? "ALL" : DATA.services.some(function (s) { return s.key === WANT; }) ? WANT : defaultKey();
   team = allTeams().filter(function (n) { return WANT_TEAM && slug(n) === WANT_TEAM; })[0] || "";
+  me = String(WANT_ME || "").replace(/\s+/g, " ").trim().slice(0, 80);
   render();
 }
 if (DATA) start();
