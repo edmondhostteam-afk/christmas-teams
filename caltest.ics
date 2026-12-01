@@ -1,0 +1,15 @@
+BEGIN:VCALENDAR
+VERSION:2.0
+PRODID:-//Life.Church Edmond Host Team//Christmas Teams//EN
+CALSCALE:GREGORIAN
+METHOD:PUBLISH
+BEGIN:VEVENT
+UID:caltest-1@christmas-teams
+DTSTAMP:20261201T020000Z
+DTSTART:20261222T225500Z
+DTEND:20261223T010000Z
+SUMMARY:Calendar test (Christmas Teams)
+LOCATION:Life.Church Edmond\, 4600 E 2nd St\, Edmond\, OK 73034
+DESCRIPTION:A test event. Delete it after the test.
+END:VEVENT
+END:VCALENDAR
