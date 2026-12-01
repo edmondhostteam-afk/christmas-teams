@@ -17,7 +17,7 @@ header{background:var(--maroon);color:#fff;padding:18px 16px 14px;padding-top:ca
 header h1{margin:0;font-size:24px;line-height:1.2;letter-spacing:-.01em}
 header p{margin:4px 0 0;font-size:14px;color:#f1dfd9}
 .row{display:flex;align-items:center;gap:8px}
-.refresh{margin-left:auto;background:transparent;border:1px solid rgba(255,255,255,.5);color:#fff;border-radius:999px;padding:6px 12px;font:inherit;font-size:14px;min-height:36px}
+.refresh{margin-left:auto;background:transparent;border:1px solid rgba(255,255,255,.5);color:#fff;border-radius:999px;padding:6px 12px;font:inherit;font-size:14px;min-height:44px;padding:6px 14px}
 .find{padding:12px 16px 4px}
 .find input{width:100%;font:inherit;font-size:17px;padding:11px 14px;border:1px solid var(--line);border-radius:12px;background:#fff;color:var(--ink)}
 .chips{display:flex;gap:8px;overflow-x:auto;padding:10px 16px 12px;-webkit-overflow-scrolling:touch;scrollbar-width:none}
@@ -35,7 +35,7 @@ header p{margin:4px 0 0;font-size:14px;color:#f1dfd9}
 .ftoggle[aria-expanded="true"]{margin-bottom:4px}
 .ftoggle[aria-expanded="true"] .fbtn i{transform:rotate(180deg)}
 .chips.tchips{padding-top:0}
-.tchips .chip{min-height:40px;padding:9px 14px;border-radius:999px}
+.tchips .chip{min-height:44px;padding:9px 14px;border-radius:999px}
 .chip.all{font-weight:600}
 .label{padding:2px 16px 0;margin:0;font-size:12px;font-weight:700;letter-spacing:.05em;text-transform:uppercase;color:var(--muted)}
 button.card{display:block;width:100%;border:0;text-align:left;font:inherit;color:inherit;cursor:pointer}
@@ -75,7 +75,7 @@ footer{color:var(--muted);font-size:13px;text-align:center;padding:0 24px 32px}
   <div class="row"><h1>Christmas Teams</h1><button class="refresh" id="refresh" type="button">Refresh</button></div>
   <p id="updated">Life.Church Edmond Host Team</p>
 </header>
-<div class="find"><input type="search" id="q" placeholder="Find a name" aria-label="Find a name" autocomplete="off"></div>
+<div class="find"><input type="search" id="q" placeholder="Find a name" aria-label="Find a name" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false"></div>
 <div id="filters">
 <button type="button" class="ftoggle" id="ftoggle" aria-expanded="false" aria-controls="fpanel"><span class="fsum"><small>Showing</small><b id="fsum"></b></span><span class="fbtn" id="fbtn">Filter <i aria-hidden="true">▾</i></span></button>
 <div id="fpanel" class="hide"><p class="label">Service time</p>
@@ -155,6 +155,9 @@ function teamLines(t) {
   return out.join("");
 }
 
+// A service whose sheet couldn't be read (tab missing or renamed, or column C isn't the name column).
+function unread(s) { return s.unreadable || !s.teams.length; }
+function unreadCard(s) { return '<section class="card"><p class="empty">The ' + esc(svcName(s)) + " sheet couldn’t be read. Try Refresh in a minute.</p></section>"; }
 function svcName(s) { return (s.day === "Christmas Eve" ? "Christmas Eve, Dec 24" : s.day) + ", " + s.time; }
 function teamCard(t, title, sub) {
   return '<section class="card team"><h3>' + esc(title) + '<span class="n">' + t.filled + " of " + t.total + "</span></h3>" + (sub ? '<p class="meta" style="margin:2px 0 0">' + esc(sub) + "</p>" : "")
@@ -168,12 +171,14 @@ function renderTeam() {
   svcs.forEach(function (s) { s.teams.forEach(function (t) { if (t.name === team) found.push({ s: s, t: t }); }); });
   if (cur !== "ALL") {
     var s = svcs[0]; if (!s) return "";
+    if (unread(s)) return unreadCard(s);
     if (!found.length) return '<section class="card"><p class="empty">There’s no ' + esc(team) + " team on the " + esc(svcName(s)) + " sheet.</p></section>";
     return teamCard(found[0].t, team, "Team huddle at " + s.huddle + (s.peak ? ". Peak service" : "") + ".");   // the Showing bar names the service
   }
-  if (!found.length) return '<section class="card"><p class="empty">No ' + esc(team) + " team on the sheets yet.</p></section>";
+  if (!found.length) return svcs.filter(unread).map(unreadCard).join("") + '<section class="card"><p class="empty">No ' + esc(team) + " team on the sheets yet.</p></section>";
   // No summary card: the Showing bar already says "All times · <team>".
-  return found.map(function (x) { return teamCard(x.t, svcName(x.s), "Team huddle at " + x.s.huddle + (x.s.peak ? ". Peak service" : "") + "."); }).join("");
+  var notRead = svcs.filter(unread).map(unreadCard).join("");
+  return notRead + found.map(function (x) { return teamCard(x.t, svcName(x.s), "Team huddle at " + x.s.huddle + (x.s.peak ? ". Peak service" : "") + "."); }).join("");
 }
 
 // Every service at a glance; tap one to open it.
@@ -181,7 +186,7 @@ function renderAll() {
   return DATA.services.map(function (s) {
     var f = 0, n = 0; s.teams.forEach(function (t) { f += t.filled; n += t.total; });
     return '<button type="button" class="card svc" data-open="' + esc(s.key) + '"><span class="go">Open ›</span><h2 style="font-size:19px">' + esc(svcName(s)) + (s.peak ? '<span class="pill peak">Peak</span>' : "") + "</h2>"
-      + '<p class="meta">Team huddle at ' + esc(s.huddle) + '</p><p class="big"><b>' + f + " of " + n + "</b> spots filled</p>" + bar(f, n) + "</button>";
+      + '<p class="meta">Team huddle at ' + esc(s.huddle) + "</p>" + (unread(s) ? '<p class="empty" style="text-align:left;padding:4px 0 0">This sheet couldn’t be read.</p>' : '<p class="big"><b>' + f + " of " + n + "</b> spots filled</p>" + bar(f, n)) + "</button>";
   }).join("");
 }
 
@@ -193,7 +198,7 @@ function renderService() {
   var head = '<section class="card svc"><h2>' + esc(s.day === "Christmas Eve" ? "Christmas Eve, Dec 24" : s.day) + ", " + esc(s.time) + (s.peak ? '<span class="pill peak">Peak</span>' : "") + "</h2>"
     + '<p class="meta">Team huddle at ' + esc(s.huddle) + "</p>"
     + '<p class="big"><b>' + f + " of " + n + "</b> spots filled</p>" + bar(f, n) + "</section>";
-  if (!s.teams.length) return head + '<p class="empty">This sheet couldn’t be read. Try Refresh.</p>';
+  if (unread(s)) return unreadCard(s);
   return head + s.teams.map(function (t) {
     return '<section class="card team"><h3>' + esc(t.name) + '<span class="n">' + t.filled + " of " + t.total + "</span></h3>" + bar(t.filled, t.total) + "<ul>" + teamLines(t) + "</ul></section>";
   }).join("");
@@ -201,6 +206,7 @@ function renderService() {
 
 function renderSearch(q) {
   var w = norm(q).split(" ").filter(Boolean), hits = [];
+  if (!w.length) return '<section class="card"><p class="empty">Type a name to search.</p></section>';
   DATA.services.forEach(function (s) { s.teams.forEach(function (t) { t.lines.forEach(function (l) {
     var n = norm(l.name); if (n && w.every(function (x) { return n.split(" ").some(function (p) { return p.indexOf(x) === 0; }); })) hits.push({ s: s, t: t, l: l });
   }); }); });
@@ -211,6 +217,7 @@ function renderSearch(q) {
 }
 
 function render() {
+  if (!DATA) return;   // still loading, or the first load failed
   var q = document.getElementById("q").value.trim();
   document.getElementById("filters").classList.toggle("hide", !!q);
   document.getElementById("main").innerHTML = q.length >= 2 ? renderSearch(q) : renderService();
@@ -224,18 +231,25 @@ function load(data) { DATA = data; if (cur !== "ALL" && !DATA.services.some(func
 document.getElementById("q").addEventListener("input", render);
 document.getElementById("ftoggle").addEventListener("click", function () { setFilters(!filtersOpen); });
 // The Google Site copy fetches the data (no Google sign-in goes with it, so the multi-account bug can't block it).
+// Gives up after 20 seconds, so a weak phone signal can't leave the page loading for minutes.
 function fetchData(done, fail) {
-  var x = new XMLHttpRequest(); x.open("GET", DATA_URL + "?format=json&t=" + Date.now());
-  x.onload = function () { try { if (x.status !== 200) throw 0; done(JSON.parse(x.responseText)); } catch (e) { fail(); } };
-  x.onerror = fail; x.send();
+  var x = new XMLHttpRequest(), over = false, no = function () { if (!over) { over = true; fail(); } };
+  x.open("GET", DATA_URL + "?format=json&t=" + Date.now()); x.timeout = 20000;
+  x.onload = function () { if (over) return; var d; try { if (x.status !== 200) throw 0; d = JSON.parse(x.responseText); if (!d || !d.services) throw 0; } catch (e) { return no(); } over = true; done(d); };
+  x.onerror = no; x.ontimeout = no; x.onabort = no; x.send();
+}
+// New data from Refresh. If the first load failed, this is the first data, so the link's filters still apply.
+function got(d) { if (!DATA) { DATA = d; start(); } else load(d); }
+function refreshFailed() {
+  document.getElementById("updated").textContent = DATA ? "Couldn’t refresh. Showing teams as of " + when(DATA.updated) + "." : "Couldn’t load the teams. Check your signal and tap Refresh.";
 }
 document.getElementById("refresh").addEventListener("click", function () {
   var b = this;
-  if (DATA_URL) { b.disabled = true; b.textContent = "Loading"; fetchData(function (d) { b.disabled = false; b.textContent = "Refresh"; load(d); }, function () { b.disabled = false; b.textContent = "Refresh"; document.getElementById("updated").textContent = "Couldn’t refresh. Try again in a minute."; }); return; }
+  if (DATA_URL) { b.disabled = true; b.textContent = "Loading"; fetchData(function (d) { b.disabled = false; b.textContent = "Refresh"; got(d); }, function () { b.disabled = false; b.textContent = "Refresh"; refreshFailed(); }); return; }
   if (typeof google === "undefined" || !google.script) { render(); return; }
   b.disabled = true; b.textContent = "Loading";
-  google.script.run.withSuccessHandler(function (d) { b.disabled = false; b.textContent = "Refresh"; load(d); })
-    .withFailureHandler(function () { b.disabled = false; b.textContent = "Refresh"; document.getElementById("updated").textContent = "Couldn’t refresh. Try again in a minute."; }).getData();
+  google.script.run.withSuccessHandler(function (d) { b.disabled = false; b.textContent = "Refresh"; got(d); })
+    .withFailureHandler(function () { b.disabled = false; b.textContent = "Refresh"; refreshFailed(); }).getData();
 });
 function start() {
   cur = WANT === "ALL" ? "ALL" : DATA.services.some(function (s) { return s.key === WANT; }) ? WANT : defaultKey();
@@ -245,7 +259,9 @@ function start() {
 if (DATA) start();
 else {
   document.getElementById("updated").textContent = "Loading the teams…";
-  fetchData(function (d) { DATA = d; start(); }, function () { document.getElementById("updated").textContent = "Couldn’t load the teams. Try Refresh in a minute."; });
+  // One automatic retry after 3 seconds, then ask for Refresh.
+  var first = function (d) { if (!DATA) { DATA = d; start(); } };
+  fetchData(first, function () { setTimeout(function () { if (!DATA) fetchData(first, refreshFailed); }, 3000); });
 }
 </script>
 </body>
