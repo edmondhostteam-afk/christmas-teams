@@ -45,7 +45,7 @@ button.card{display:block;width:100%;border:0;text-align:left;font:inherit;color
 main{padding:0 16px 40px}
 .card{background:var(--card);border-radius:16px;padding:16px;margin:0 0 12px;box-shadow:0 1px 2px rgba(58,20,20,.06)}
 .svc h2{margin:0;font-size:21px;line-height:1.25}
-.pill{display:inline-block;font-size:11px;font-weight:700;letter-spacing:.05em;text-transform:uppercase;border-radius:999px;padding:3px 8px;vertical-align:middle}
+.pill{display:inline-block;font-size:12px;font-weight:700;border-radius:999px;padding:2px 8px;vertical-align:middle}   /* tags are Title Case, not all caps (Workbench copy rules) */
 .peak{background:var(--red);color:#fff;margin-left:6px}
 .meta{color:var(--muted);font-size:14px;margin:6px 0 0}
 .big{font-size:15px;margin:10px 0 6px}
@@ -68,8 +68,14 @@ li:first-child{border-top:0}
 .hit b{display:block}
 .hit span{color:var(--muted);font-size:14px}
 .empty{color:var(--muted);text-align:center;padding:20px 8px}
-footer{color:var(--muted);font-size:13px;text-align:center;padding:0 24px 32px}
-footer a{color:var(--red);font-weight:600;overflow-wrap:anywhere}
+footer{padding:4px 16px 32px}
+footer .help{padding:16px;border-radius:16px;background:var(--maroon);color:#fff}
+footer .help h2{margin:0;font-size:19px;line-height:1.25;color:#fff}
+footer .help p{margin:4px 0 12px;color:#f1dfd9;font-size:15px}
+footer .hacts{display:grid;gap:8px}
+footer .hbtn{display:flex;flex-direction:column;align-items:flex-start;justify-content:center;padding:10px 14px;border-radius:12px;background:#fff;color:var(--ink);text-decoration:none;min-height:44px}
+footer .hbtn b{font-size:16px;color:var(--red)}
+footer .hbtn span{font-size:13px;color:var(--muted);overflow-wrap:anywhere}
 .card.me{margin-top:14px}
 .saved .kick{display:block;font-size:12px;font-weight:700;letter-spacing:.05em;text-transform:uppercase;color:var(--muted);margin-bottom:2px}
 .saved li{align-items:center;padding:0;gap:4px}
@@ -86,6 +92,8 @@ footer a{color:var(--red);font-weight:600;overflow-wrap:anywhere}
 .back{display:block;background:none;border:0;padding:0 0 10px;margin:-4px 0 4px;min-height:44px;color:var(--red);font:inherit;font-size:16px;font-weight:600;cursor:pointer;text-align:left}
 .link{background:none;border:0;padding:10px 0 0;min-height:44px;color:var(--red);font:inherit;font-size:15px;font-weight:600;cursor:pointer;text-align:left}
 .spot h3{margin:0;font-size:18px;line-height:1.3}
+.spot .hud{display:flex;align-items:baseline;justify-content:space-between;gap:10px;margin:10px 0 2px;padding:10px 12px;border-radius:10px;background:#f6ecd2;border-left:4px solid var(--red);font-size:15px;color:var(--ink)}
+.spot .hud b{font-size:20px;color:var(--red);white-space:nowrap}
 .spot dl{margin:10px 0 0;display:grid;grid-template-columns:auto minmax(0,1fr);gap:6px 12px;font-size:15px}
 .spot dt{color:var(--muted)}
 .spot dd{margin:0;font-weight:600;overflow-wrap:anywhere}
@@ -100,7 +108,7 @@ footer a{color:var(--red);font-weight:600;overflow-wrap:anywhere}
   <div class="row"><h1>Christmas Teams</h1><button class="refresh hide" id="refresh" type="button">Try Again</button></div>
   <p id="updated" class="status hide" role="status"></p>
 </header>
-<div id="backbar" class="hide"><button type="button" class="back" id="backme">‹ Back to your spots</button></div>
+<div id="backbar" class="hide"><button type="button" class="back" id="backme">‹ Back to Your Spots</button></div>
 <div class="find"><input type="search" id="q" placeholder="Find a name" aria-label="Find a name" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false"></div>
 <div id="filters">
 <button type="button" class="ftoggle" id="ftoggle" aria-expanded="false" aria-controls="fpanel"><span class="fsum"><small>Showing</small><b id="fsum"></b></span><span class="fbtn" id="fbtn">Filter <i aria-hidden="true">▾</i></span></button>
@@ -109,7 +117,9 @@ footer a{color:var(--red);font-weight:600;overflow-wrap:anywhere}
 <p class="label">Team</p>
 <nav class="chips tchips" id="tchips" aria-label="Teams"></nav></div></div>
 <main id="main"></main>
-<footer>To change a spot, reach out to the staff at <a href="mailto:edmondhostteamteam@life.church">edmondhostteamteam@life.church</a></footer>
+<footer><section class="help" aria-labelledby="help-h"><h2 id="help-h">Need to change your spot?</h2><p>Reach out to Host Team staff. We’re glad to help!</p>
+<div class="hacts"><a class="hbtn" href="tel:+14056885433"><b>Call 405-688-5433</b><span>Ask for Host Team staff</span></a>
+<a class="hbtn" href="mailto:edmondhostteamteam@life.church"><b>Email Host Team Staff</b><span>edmondhostteamteam@life.church</span></a></div></section></footer>
 <script>
 var DATA = null;   // null on the Google Site copy, which fetches it from DATA_URL
 var DATA_URL = "https://script.google.com/macros/s/AKfycbxQh7Fpin-4T6veKJG9H_hzHCWuzQEfNu4X5tfmKr3e6fP0fDewqMp8mh4uZlJWYfBn/exec";
@@ -148,16 +158,16 @@ function allTeams() {
 function pick(k, t) { if (k != null) cur = k; if (t != null) team = t; document.getElementById("q").value = ""; render(); window.scrollTo(0, 0); }
 
 function renderChips() {
-  document.getElementById("chips").innerHTML = '<button class="chip all" type="button" data-k="ALL" aria-pressed="' + (cur === "ALL") + '"><small>Every</small>All times</button>'
+  document.getElementById("chips").innerHTML = '<button class="chip all" type="button" data-k="ALL" aria-pressed="' + (cur === "ALL") + '"><small>Every</small>All Times</button>'
     + DATA.services.map(function (s) {
       return '<button class="chip" type="button" data-k="' + esc(s.key) + '" aria-pressed="' + (s.key === cur) + '"><small>' + esc(chipDay(s)) + "</small>" + esc(s.time) + "</button>";
     }).join("");
-  document.getElementById("tchips").innerHTML = '<button class="chip all" type="button" data-t="" aria-pressed="' + (team === "") + '">All teams</button>'
+  document.getElementById("tchips").innerHTML = '<button class="chip all" type="button" data-t="" aria-pressed="' + (team === "") + '">All Teams</button>'
     + allTeams().map(function (n) { return '<button class="chip" type="button" data-t="' + esc(n) + '" aria-pressed="' + (n === team) + '">' + esc(n) + "</button>"; }).join("");
   Array.prototype.forEach.call(document.querySelectorAll("#chips .chip"), function (b) { b.addEventListener("click", function () { pick(b.getAttribute("data-k"), null); }); });
   Array.prototype.forEach.call(document.querySelectorAll("#tchips .chip"), function (b) { b.addEventListener("click", function () { pick(null, b.getAttribute("data-t")); }); });
   var s = DATA.services.filter(function (x) { return x.key === cur; })[0];
-  document.getElementById("fsum").textContent = (cur === "ALL" ? "All times" : s ? svcName(s) : "") + " · " + (team || "All teams");
+  document.getElementById("fsum").textContent = (cur === "ALL" ? "All Times" : s ? svcName(s) : "") + " · " + (team || "All Teams");
   if (filtersOpen) centerChips();
 }
 // The filters fold into one bar that says what's showing; tap it to pick a time or team, and tap again to fold it.
@@ -207,7 +217,7 @@ function renderTeam() {
     return teamCard(found[0].t, team, "Team huddle at " + s.huddle + (s.peak ? ". Peak service" : "") + ".");   // the Showing bar names the service
   }
   if (!found.length) return svcs.filter(unread).map(unreadCard).join("") + '<section class="card"><p class="empty">No ' + esc(team) + " team on the sheets yet.</p></section>";
-  // No summary card: the Showing bar already says "All times · <team>".
+  // No summary card: the Showing bar already says "All Times · <team>".
   var notRead = svcs.filter(unread).map(unreadCard).join("");
   return notRead + found.map(function (x) { return teamCard(x.t, svcName(x.s), "Team huddle at " + x.s.huddle + (x.s.peak ? ". Peak service" : "") + "."); }).join("");
 }
@@ -244,7 +254,7 @@ function renderSearch(q) {
   if (!hits.length) return '<section class="card"><p class="empty">No one by that name on the sheets yet.</p></section>';
   var people = [], seen = {};
   hits.forEach(function (h) { var k = norm(h.l.name); if (!seen[k]) { seen[k] = 1; people.push(h.l.name); } });
-  var mine = people.slice(0, 6).map(function (n) { return '<button type="button" class="btn red pickme" data-me="' + esc(n) + '">See all spots for ' + esc(n) + " ›</button>"; }).join("");
+  var mine = people.slice(0, 6).map(function (n) { return '<button type="button" class="btn red pickme" data-me="' + esc(n) + '">See All Spots for ' + esc(n) + " ›</button>"; }).join("");
   return '<section class="card">' + mine + "</section>" + '<section class="card">' + hits.map(function (h) {
     return '<span class="hit"><b>' + esc(h.l.name) + "</b><span>" + esc(h.s.day + ", " + h.s.time) + ": " + esc(h.t.name) + ", " + esc(h.l.label) + (h.l.arrive ? " (arrive " + esc(h.l.arrive) + ")" : " (huddle " + esc(h.s.huddle) + ")") + "</span></span>";
   }).join("") + "</section>";
@@ -313,17 +323,18 @@ function openCal(k) { try { location.href = URL.createObjectURL(new Blob([CAL[k]
 
 function spotCard(x) {
   var a = arriveFor(x), leads = leadersFor(x);
-  return '<section class="card spot"><h3>' + esc(svcName(x.s)) + (x.s.peak ? '<span class="pill peak">Peak</span>' : "") + "</h3><dl>"
+  // The huddle (or check-in) time sits right under the day and time, in a highlight bar. No Peak pill here.
+  return '<section class="card spot"><h3>' + esc(svcName(x.s)) + "</h3>"
+    + '<p class="hud"><span>' + esc(a.what === "Arrive" ? "Arrive by" : "Team huddle") + "</span><b>" + esc(a.when) + "</b></p><dl>"
     + "<dt>Team</dt><dd>" + esc(x.t.name) + "</dd>"
     + "<dt>Spot</dt><dd>" + (x.l.leader ? '<span class="star" style="color:var(--gold)">★</span> ' : "") + esc(x.l.label) + "</dd>"
-    + "<dt>" + esc(a.what) + "</dt><dd>" + esc(a.when) + "</dd>"
     + (leads.length ? "<dt>" + (leads.length > 1 ? "Leaders" : "Leader") + "</dt><dd>" + esc(leads.join(", ")) + "</dd>" : "")
-    + "</dl>"   // how full the team is stays on See the team
-    + '<div class="acts">' + calLink([x], "Add to Calendar") + '<button type="button" class="btn" data-svc="' + esc(x.s.key) + '" data-team="' + esc(x.t.name) + '">See the team ›</button></div></section>';
+    + "</dl>"   // how full the team is stays on See the Team
+    + '<div class="acts">' + calLink([x], "Add to Calendar") + '<button type="button" class="btn" data-svc="' + esc(x.s.key) + '" data-team="' + esc(x.t.name) + '">See the Team ›</button></div></section>';
 }
 
 // Back to the usual page. The phone keeps the name, so Saved schedules there brings them back.
-var BACK = '<button type="button" class="back" id="notme">‹ See everyone’s spots</button>';
+var BACK = '<button type="button" class="back" id="notme">‹ See Everyone’s Spots</button>';
 function renderMe() {
   CAL = [];
   var found = findMe(me);
@@ -337,7 +348,7 @@ function renderMe() {
   remember(p.name);
   return '<section class="card me">' + BACK + '<span class="kick">Your spots</span><h2>' + esc(p.name) + "</h2>"
     + '<p class="meta">' + n + (n === 1 ? " spot" : " spots") + " this Christmas. Thank you for serving!</p>"
-    + '<div class="acts">' + (n > 1 ? calLink(p.spots, "Add all to Calendar", "red") : "") + '<button type="button" class="btn" id="share">Share my Schedule</button></div>'
+    + '<div class="acts">' + (n > 1 ? calLink(p.spots, "Add All to Calendar", "red") : "") + '<button type="button" class="btn" id="share">Share My Schedule</button></div>'
     + "</section>"
     + p.spots.map(spotCard).join("");
 }
@@ -366,7 +377,7 @@ function shareMe() {
   var found = findMe(me); if (found.length !== 1) return;
   var url = meUrl(found[0].name), b = document.getElementById("share");
   if (navigator.share) { navigator.share({ title: "My Christmas serving schedule", url: url }).catch(function () {}); return; }
-  var done = function () { b.textContent = "Link copied"; setTimeout(function () { b.textContent = "Share my Schedule"; }, 2000); };
+  var done = function () { b.textContent = "Link Copied"; setTimeout(function () { b.textContent = "Share My Schedule"; }, 2000); };
   if (navigator.clipboard) navigator.clipboard.writeText(url).then(done, function () { prompt("Copy your link:", url); }); else prompt("Copy your link:", url);
 }
 // Saved schedules: this phone keeps up to 4 people whose spots it has shown (newest first), so a family can
