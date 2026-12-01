@@ -293,7 +293,10 @@ function icsFor(spots) {
 // Minutes from the arrive time to the service start (so the event runs until about 90 minutes after the service starts).
 function icsDiff(x) { var a = arriveFor(x), m = String(a.when).match(/(\d+):(\d+)\s*(AM|PM)/i), n = String(x.s.time).match(/(\d+):(\d+)\s*(AM|PM)/i);
   var mins = function (q) { return ((+q[1] % 12) + (/pm/i.test(q[3]) ? 12 : 0)) * 60 + +q[2]; }; return Math.max(0, mins(n) - mins(m)); }
-function calLink(spots, text, cls) { return '<a class="btn' + (cls ? " " + cls : "") + '" href="data:text/calendar;charset=utf-8,' + encodeURIComponent(icsFor(spots)) + '" download="christmas-serving.ics">' + esc(text) + "</a>"; }
+// iPhone Safari opens the Add to Calendar screen for a calendar file made in memory (a blob), not for a data: link.
+var CAL = [];
+function calLink(spots, text, cls) { CAL.push(icsFor(spots)); return '<button type="button" class="btn' + (cls ? " " + cls : "") + '" data-cal="' + (CAL.length - 1) + '">' + esc(text) + "</button>"; }
+function openCal(k) { try { location.href = URL.createObjectURL(new Blob([CAL[k]], { type: "text/calendar" })); } catch (e) {} }
 
 function spotCard(x) {
   var a = arriveFor(x), leads = leadersFor(x);
@@ -309,6 +312,7 @@ function spotCard(x) {
 // Back to the usual page. The phone keeps the name, so the Your spots button there brings them back.
 var BACK = '<button type="button" class="back" id="notme">‹ See everyone’s spots</button>';
 function renderMe() {
+  CAL = [];
   var found = findMe(me);
   if (!found.length) return '<section class="card me">' + BACK + '<span class="kick">Your spots</span><h2>' + esc(me) + "</h2>"
     + '<p class="meta">We don’t see you on the sheets yet. If you signed up, you may not be placed yet. Check back soon, or reach out to the staff at <a href="mailto:edmondhostteamteam@life.church" style="color:var(--red);font-weight:600">edmondhostteamteam@life.church</a>.</p>'
@@ -357,6 +361,7 @@ function render() {
   Array.prototype.forEach.call(document.querySelectorAll("[data-team]"), function (b) { b.addEventListener("click", function () { var k = b.getAttribute("data-svc"), t = b.getAttribute("data-team"); leaveMe(); pick(k, t); }); });
   var x = document.getElementById("notme"); if (x) x.addEventListener("click", function () { leaveMe(); render(); window.scrollTo(0, 0); });
   var sh = document.getElementById("share"); if (sh) sh.addEventListener("click", shareMe);
+  Array.prototype.forEach.call(document.querySelectorAll("[data-cal]"), function (b) { b.addEventListener("click", function () { openCal(+b.getAttribute("data-cal")); }); });
   if (!q) renderChips();
   document.getElementById("updated").textContent = "Updated " + when(DATA.updated) + ".";
 }
