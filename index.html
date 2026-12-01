@@ -144,7 +144,10 @@ var team = "";      // a team name, or "" for every team
 var TEAM_ORDER = ["Parking", "Greeter", "Usher", "Hospitality", "Prep", "Coach", "Candle Coordinators", "Team Hospitality Coordinator", "Teardown & Reset"];
 
 function esc(s) { return String(s == null ? "" : s).replace(/[&<>"']/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]; }); }
-function norm(s) { return String(s || "").normalize("NFD").replace(/[̀-ͯ]/g, "").toLowerCase().replace(/[^a-z\s]/g, " ").replace(/\s+/g, " ").trim(); }
+// O'Brien and O’Brien read as obrien (the apostrophe goes, it doesn't split the name).
+function norm(s) { return String(s || "").normalize("NFD").replace(/[̀-ͯ]/g, "").toLowerCase().replace(/['’‘`]/g, "").replace(/[^a-z\s]/g, " ").replace(/\s+/g, " ").trim(); }
+// The same name with no spaces at all, so Van Dyke = VanDyke and Mc Donald = McDonald (hyphens are already spaces).
+function compact(s) { return norm(s).replace(/ /g, ""); }
 function short(s) { return s.day.replace("Christmas Eve", "Eve").replace(/, Dec \d+/, "") + " " + s.time.replace(":00", "").replace(" PM", "").replace(" AM", "a"); }
 function chipDay(s) { return s.day === "Christmas Eve" ? "Christmas Eve" : s.day.replace(/^(\w+), /, "$1 "); }
 function when(iso) { var d = new Date(iso); return isNaN(d) ? "" : d.toLocaleString([], { weekday: "short", hour: "numeric", minute: "2-digit" }); }
@@ -209,6 +212,11 @@ function teamLines(t) {
 function unread(s) { return s.unreadable || !s.teams.length; }
 function unreadCard(s) { return '<section class="card"><p class="empty">The ' + esc(svcName(s)) + " sheet couldn’t be read right now. This page updates on its own once it can.</p></section>"; }
 function svcName(s) { return (s.day === "Christmas Eve" ? "Christmas Eve, Dec 24" : s.day) + ", " + s.time; }
+// Under a team's name: "Arrive 6:00 PM" when every line on the team has that same check-in time, else the huddle.
+function teamSub(t, s) {
+  var a = t.lines.length && t.lines[0].arrive && t.lines.every(function (l) { return l.arrive === t.lines[0].arrive; }) ? t.lines[0].arrive : "";
+  return (a ? "Arrive " + a : "Team huddle at " + s.huddle) + (s.peak ? ". Peak service" : "") + ".";
+}
 function teamCard(t, title, sub) {
   return '<section class="card team"><h3>' + esc(title) + '<span class="n">' + t.filled + " of " + t.total + "</span></h3>" + (sub ? '<p class="meta" style="margin:2px 0 0">' + esc(sub) + "</p>" : "")
     + bar(t.filled, t.total) + "<ul>" + teamLines(t) + "</ul></section>";
@@ -223,12 +231,12 @@ function renderTeam() {
     var s = svcs[0]; if (!s) return "";
     if (unread(s)) return unreadCard(s);
     if (!found.length) return '<section class="card"><p class="empty">There’s no ' + esc(team) + " team on the " + esc(svcName(s)) + " sheet.</p></section>";
-    return teamCard(found[0].t, team, "Team huddle at " + s.huddle + (s.peak ? ". Peak service" : "") + ".");   // the Showing bar names the service
+    return teamCard(found[0].t, team, teamSub(found[0].t, s));   // the Showing bar names the service
   }
   if (!found.length) return svcs.filter(unread).map(unreadCard).join("") + '<section class="card"><p class="empty">No ' + esc(team) + " team on the sheets yet.</p></section>";
   // No summary card: the Showing bar already says "All Times · <team>".
   var notRead = svcs.filter(unread).map(unreadCard).join("");
-  return notRead + found.map(function (x) { return teamCard(x.t, svcName(x.s), "Team huddle at " + x.s.huddle + (x.s.peak ? ". Peak service" : "") + "."); }).join("");
+  return notRead + found.map(function (x) { return teamCard(x.t, svcName(x.s), teamSub(x.t, x.s)); }).join("");
 }
 
 // Every service at a glance; tap one to open it.
@@ -258,11 +266,14 @@ function renderSearch(q) {
   var w = norm(q).split(" ").filter(Boolean), hits = [];
   if (!w.length) return '<section class="card"><p class="empty">Type a name to search.</p></section>';
   DATA.services.forEach(function (s) { s.teams.forEach(function (t) { t.lines.forEach(function (l) {
-    var n = norm(l.name); if (n && w.every(function (x) { return n.split(" ").some(function (p) { return p.indexOf(x) === 0; }); })) hits.push({ s: s, t: t, l: l });
+    if (l.name === "Filled") return;   // a hidden phone or email, not a person
+    if (fits(l.name)) hits.push({ s: s, t: t, l: l });
   }); }); });
+  function fits(name) { var n = norm(name); return !!n && w.every(function (x) { return n.split(" ").some(function (p) { return p.indexOf(x) === 0; }); }); }
   if (!hits.length) return '<section class="card"><p class="empty">No one by that name on the sheets yet.</p></section>';
   var people = [], seen = {};
-  hits.forEach(function (h) { var k = norm(h.l.name); if (!seen[k]) { seen[k] = 1; people.push(h.l.name); } });
+  // A couple's cell ("Jim & Mary Smith") offers each person who fits the search.
+  hits.forEach(function (h) { var ps = persons(h.l.name), mine = ps.filter(fits); (mine.length ? mine : ps).forEach(function (n) { var k = compact(n); if (!seen[k]) { seen[k] = 1; people.push(n); } }); });
   var mine = people.slice(0, 6).map(function (n) { return '<button type="button" class="btn red pickme" data-me="' + esc(n) + '">See All Spots for ' + esc(n) + " ›</button>"; }).join("");
   return '<section class="card">' + mine + "</section>" + '<section class="card">' + hits.map(function (h) {
     return '<span class="hit"><b>' + esc(h.l.name) + "</b><span>" + esc(h.s.day + ", " + h.s.time) + ": " + esc(h.t.name) + ", " + esc(h.l.label) + (h.l.arrive ? " (arrive " + esc(h.l.arrive) + ")" : " (huddle " + esc(h.s.huddle) + ")") + "</span></span>";
@@ -277,26 +288,46 @@ var NICK = { jim: "james", jimmy: "james", jamie: "james", bill: "william", bill
   joe: "joseph", joey: "joseph", tony: "anthony", chuck: "charles", charlie: "charles", eddie: "edward", ted: "edward", andy: "andrew", drew: "andrew",
   patty: "patricia", trish: "patricia", debbie: "deborah", sue: "susan", suzy: "susan", cindy: "cynthia", vicki: "victoria", vicky: "victoria",
   abby: "abigail", jenny: "jennifer", dave: "david", larry: "lawrence", tom: "thomas", tommy: "thomas", sandy: "sandra", pam: "pamela", barb: "barbara",
-  nate: "nathan", sam: "samuel", ben: "benjamin", hank: "henry", jack: "john", johnny: "john", jon: "jonathan", kim: "kimberly", steve: "steven", stephen: "steven" };
+  nate: "nathan", sam: "samuel", ben: "benjamin", hank: "henry", jack: "john", johnny: "john", jon: "john", jonathan: "john", kim: "kimberly", steve: "steven", stephen: "steven",
+  danny: "daniel", kathleen: "katherine", lisa: "elizabeth", betty: "elizabeth", sally: "sarah", ricky: "richard", mandy: "amanda", becca: "rebecca" };
+// Nicknames, prefixes and spelling variants only ever find close matches: a close match always asks "Is this you?" first.
 function firstKey(w) { return NICK[w] || w; }
 function sameFirst(a, b) { if (!a || !b) return false; var x = firstKey(a), y = firstKey(b); return x === y || a.indexOf(b) === 0 || b.indexOf(a) === 0 || x.indexOf(y) === 0 || y.indexOf(x) === 0; }
+// Word runs joined with no spaces ("van dyke" gives van, dyke, vandyke), for last names written either way.
+function runs(words) { var out = []; for (var i = 0; i < words.length; i++) for (var j = i + 1; j <= words.length; j++) out.push(words.slice(i, j).join("")); return out; }
 // Does the name on the sheet belong to the person in the link? First names match (or nickname), and the link's last name is one of the sheet name's other words.
 function nameMatches(sheetName, wanted) {
   var a = norm(sheetName).split(" ").filter(Boolean), w = norm(wanted).split(" ").filter(Boolean);
   if (!a.length || !w.length) return false;
-  if (a.join(" ") === w.join(" ")) return true;
+  if (a.join("") === w.join("")) return true;
   if (w.length === 1) return a.some(function (p) { return p === w[0]; });
-  return sameFirst(a[0], w[0]) && a.slice(1).indexOf(w[w.length - 1]) >= 0;
+  var mine = runs(a.slice(1)), last = [];
+  for (var i = w.length - 1; i >= 1; i--) last.push(w.slice(i).join(""));   // "mc donald" gives donald, mcdonald
+  return sameFirst(a[0], w[0]) && last.some(function (x) { return mine.indexOf(x) >= 0; });
 }
-// Every spot for the wanted name, grouped by the name as written on the sheet. An exact match wins over close ones.
+// The people in one name cell: "Jim & Mary Smith", "Jim and Mary Smith" and "Jim Smith / Mary Smith" are two people
+// (Jim Smith and Mary Smith). A one-word part borrows the last part's last name.
+function persons(cell) {
+  var ps = String(cell || "").split(/\s*(?:&|\+|\/|\band\b)\s*/i).map(function (p) { return p.replace(/\s+/g, " ").trim(); }).filter(Boolean);
+  if (ps.length < 2) return [String(cell || "").replace(/\s+/g, " ").trim()];
+  var tail = ps[ps.length - 1].split(" ");
+  return ps.map(function (p) { return p.indexOf(" ") < 0 && tail.length > 1 ? p + " " + tail[tail.length - 1] : p; });
+}
+// Every spot for the wanted name: the exact person (same letters, ignoring spaces, case, accents and apostrophes),
+// and close matches (nicknames, middle names, other spellings) grouped by name, in service order.
 function findMe(wanted) {
-  var by = {}, order = [];
+  var key = compact(wanted), exact = null, by = {}, order = [], i = 0;
   DATA.services.forEach(function (s) { s.teams.forEach(function (t) { t.lines.forEach(function (l) {
-    if (l.name && l.name !== "Filled" && nameMatches(l.name, wanted)) { var k = norm(l.name); if (!by[k]) { by[k] = { name: l.name, spots: [] }; order.push(k); } by[k].spots.push({ s: s, t: t, l: l }); }
+    i++; if (!l.name || l.name === "Filled") return;
+    var done = {};
+    persons(l.name).forEach(function (p) {
+      var k = compact(p); if (done[k]) return; done[k] = 1;
+      var x = { s: s, t: t, l: l, i: i };
+      if (k === key) { if (!exact) exact = { name: p, spots: [] }; if (p === l.name) exact.name = p; exact.spots.push(x); }
+      else if (nameMatches(p, wanted)) { if (!by[k]) { by[k] = { name: p, spots: [] }; order.push(k); } by[k].spots.push(x); }
+    });
   }); }); });
-  var exact = norm(wanted);
-  if (by[exact]) return [by[exact]];
-  return order.map(function (k) { return by[k]; });
+  return { exact: exact, close: order.map(function (k) { return by[k]; }) };
 }
 function arriveFor(x) { return x.l.arrive ? { when: x.l.arrive, what: "Arrive" } : { when: x.s.huddle, what: "Team huddle" }; }
 function leadersFor(x) { return x.t.lines.filter(function (l) { return l.leader && l.name && l !== x.l; }).map(function (l) { return l.name; }); }
@@ -308,6 +339,17 @@ function icsStamp(date, time) {
   return d.toISOString().replace(/[-:]/g, "").replace(/\.\d+/, "");
 }
 function icsText(s) { return String(s).replace(/\\/g, "\\\\").replace(/([,;])/g, "\\$1").replace(/\n/g, "\\n"); }
+// Lines longer than 75 bytes fold onto the next line, which starts with a space (RFC 5545). Counts UTF-8 bytes and never splits a character.
+function icsFold(line) {
+  var out = "", n = 0;
+  for (var ch of line) {
+    var c = ch.codePointAt(0), b = c < 0x80 ? 1 : c < 0x800 ? 2 : c < 0x10000 ? 3 : 4;
+    if (n + b > 75) { out += "\r\n "; n = 1; }
+    out += ch; n += b;
+  }
+  return out;
+}
+var ICS_PLACE = "Life.Church Edmond, 4600 E. 2nd St., Edmond, OK 73034";
 function icsFor(spots) {
   var out = ["BEGIN:VCALENDAR", "VERSION:2.0", "PRODID:-//Life.Church Edmond Host Team//Christmas Teams//EN", "CALSCALE:GREGORIAN", "METHOD:PUBLISH"];
   spots.forEach(function (x) {
@@ -316,11 +358,11 @@ function icsFor(spots) {
     var d = icsDiff(x), e = new Date(st + (d > 0 ? d + 90 : 60) * 60000).toISOString().replace(/[-:]/g, "").replace(/\.\d+/, "");
     out.push("BEGIN:VEVENT", "UID:" + x.s.key + "-" + slug(x.t.name) + "-" + x.l.num + "@christmas-teams", "DTSTAMP:" + new Date().toISOString().replace(/[-:]/g, "").replace(/\.\d+/, ""),
       "DTSTART:" + start, "DTEND:" + e, "SUMMARY:" + icsText("Host Team: " + x.t.name + " (" + x.l.label + ")"),
-      "LOCATION:" + icsText("Life.Church Edmond, 4600 E 2nd St, Edmond, OK 73034"),
-      "DESCRIPTION:" + icsText(a.what + " at " + a.when + ". " + svcName(x.s) + " service. Questions: edmondhostteamteam@life.church"), "END:VEVENT");
+      "LOCATION:" + icsText(ICS_PLACE),
+      "DESCRIPTION:" + icsText(a.what + " at " + a.when + " Central time. Service: " + svcName(x.s) + " Central time. Questions: edmondhostteamteam@life.church"), "END:VEVENT");
   });
   out.push("END:VCALENDAR");
-  return out.join("\r\n");
+  return out.map(icsFold).join("\r\n");
 }
 // Minutes from the arrive time to the service start (so the event runs until about 90 minutes after the service starts).
 function icsDiff(x) { var a = arriveFor(x), m = String(a.when).match(/(\d+):(\d+)\s*(AM|PM)/i), n = String(x.s.time).match(/(\d+):(\d+)\s*(AM|PM)/i);
@@ -344,22 +386,43 @@ function spotCard(x) {
 
 // Back to the usual page. The phone keeps the name, so Saved schedules there brings them back.
 var BACK = '<button type="button" class="back" id="notme">‹ See Everyone’s Spots</button>';
+// Close matches someone said were also them ("Is this you too?"), shown with the exact person's spots.
+var also = { who: "", names: [] };
+function confirmCard(close) {
+  var last = norm(me).split(" ").pop() || "";
+  return '<section class="card me">' + BACK + '<span class="kick">Your spots</span><h2>' + (close.length === 1 ? "Is this you?" : "Which one are you?") + "</h2>"
+    + close.map(function (p) { return '<button type="button" class="btn pickme" data-me="' + esc(p.name) + '">' + esc(p.name) + " (" + p.spots.length + (p.spots.length === 1 ? " spot" : " spots") + ")</button>"; }).join("")
+    + '<button type="button" class="link" id="findme" data-q="' + esc(last.length >= 2 ? last : "") + '">Not You? Search by Name ›</button>'
+    + "</section>";
+}
 function renderMe() {
   CAL = [];
   var found = findMe(me);
-  if (!found.length) return '<section class="card me">' + BACK + '<span class="kick">Your spots</span><h2>' + esc(me) + "</h2>"
+  if (!found.exact && found.close.length) return confirmCard(found.close);   // never open someone else's spots on a guess
+  if (!found.exact) return '<section class="card me">' + BACK + '<span class="kick">Your spots</span><h2>' + esc(me) + "</h2>"
     + '<p class="meta">We don’t see you on the sheets yet. If you signed up, you may not be placed yet. Check back soon, or reach out to the staff at <a href="mailto:edmondhostteamteam@life.church" style="color:var(--red);font-weight:600">edmondhostteamteam@life.church</a>.</p>'
     + "</section>";
-  if (found.length > 1) return '<section class="card me">' + BACK + '<span class="kick">Your spots</span><h2>Which one are you?</h2>'
-    + found.map(function (p) { return '<button type="button" class="btn pickme" data-me="' + esc(p.name) + '">' + esc(p.name) + " (" + p.spots.length + (p.spots.length === 1 ? " spot" : " spots") + ")</button>"; }).join("")
-    + "</section>";
-  var p = found[0], n = p.spots.length;
+  var p = found.exact;
   remember(p.name);
+  // Close matches they said were also them join the list; the rest wait under it with "Is this you too?".
+  var mine = also.who === compact(me) ? also.names : [], added = [], spots = p.spots.slice();
+  var others = found.close.filter(function (c) { if (mine.indexOf(compact(c.name)) < 0) return true; added.push(c); spots = spots.concat(c.spots); return false; });
+  spots.sort(function (a, b) { return a.i - b.i; });
+  var n = spots.length;
   return '<section class="card me">' + BACK + '<span class="kick">Your spots</span><h2>' + esc(p.name) + "</h2>"
+    + (added.length ? '<p class="meta" style="margin-top:2px">Also on the sheets as ' + esc(added.map(function (c) { return c.name; }).join(", ")) + "</p>" : "")
     + '<p class="meta">' + n + (n === 1 ? " spot" : " spots") + " this Christmas. Thank you for serving!</p>"
-    + '<div class="acts">' + (n > 1 ? calLink(p.spots, "Add All to Calendar", "red") : "") + '<button type="button" class="btn" id="share">Share My Schedule</button></div>'
+    + '<div class="acts">' + (n > 1 ? calLink(spots, "Add All to Calendar", "red") : "") + '<button type="button" class="btn" id="share">Share My Schedule</button></div>'
     + "</section>"
-    + p.spots.map(spotCard).join("");
+    + spots.map(spotCard).join("")
+    + (others.length ? '<section class="card also"><p class="meta" style="margin:0">Also on the sheets: ' + esc(others.map(function (c) { return c.name + " (" + c.spots.length + (c.spots.length === 1 ? " spot" : " spots") + ")"; }).join(", "))
+      + ". Is this you too?</p>" + others.map(function (c) { return '<button type="button" class="btn pickme" data-also="' + esc(c.name) + '">Yes, Add ' + esc(c.name) + "’s Spots</button>"; }).join("") + "</section>" : "");
+}
+// "Is this you too?" Yes: add that name's spots to this view and keep both names on this phone.
+function addAlso(n) {
+  var k = compact(me); if (also.who !== k) also = { who: k, names: [] };
+  if (also.names.indexOf(compact(n)) < 0) also.names.push(compact(n));
+  remember(n); render();
 }
 
 // The link for this person's spots, and the address bar while their spots show (so a reload or a saved bookmark keeps them).
@@ -369,7 +432,7 @@ function showMe(n) { me = n; document.getElementById("q").value = ""; setAddress
 function leaveMe() { me = ""; fromMe = ""; setAddress(""); }
 // See the team: open that team at that service, with a way back (the link at the top, or the phone's back gesture).
 function openTeamFromMe(k, t) {
-  var name = (findMe(me)[0] || {}).name || me;
+  var name = (findMe(me).exact || {}).name || me;
   me = ""; fromMe = name;
   try { history.pushState({ me: name }, "", location.pathname + "?s=" + encodeURIComponent(k) + "&t=" + slug(t)); } catch (e) {}
   pick(k, t);
@@ -383,8 +446,8 @@ window.addEventListener("popstate", function (e) {
   if (e.state && e.state.me) { fromMe = ""; showMe(e.state.me); }
 });
 function shareMe() {
-  var found = findMe(me); if (found.length !== 1) return;
-  var url = meUrl(found[0].name), b = document.getElementById("share");
+  var found = findMe(me); if (!found.exact) return;
+  var url = meUrl(found.exact.name), b = document.getElementById("share");
   if (navigator.share) { navigator.share({ title: "My Christmas serving schedule", url: url }).catch(function () {}); return; }
   var done = function () { b.textContent = "Link Copied"; setTimeout(function () { b.textContent = "Share My Schedule"; }, 2000); };
   if (navigator.clipboard) navigator.clipboard.writeText(url).then(done, function () { prompt("Copy your link:", url); }); else prompt("Copy your link:", url);
@@ -422,6 +485,8 @@ function render() {
   Array.prototype.forEach.call(document.querySelectorAll("[data-team]"), function (b) { b.addEventListener("click", function () { openTeamFromMe(b.getAttribute("data-svc"), b.getAttribute("data-team")); }); });
   var x = document.getElementById("notme"); if (x) x.addEventListener("click", function () { leaveMe(); render(); window.scrollTo(0, 0); });
   var sh = document.getElementById("share"); if (sh) sh.addEventListener("click", shareMe);
+  Array.prototype.forEach.call(document.querySelectorAll("[data-also]"), function (b) { b.addEventListener("click", function () { addAlso(b.getAttribute("data-also")); }); });
+  var fm = document.getElementById("findme"); if (fm) fm.addEventListener("click", function () { leaveMe(); var q = document.getElementById("q"); q.value = fm.getAttribute("data-q"); render(); window.scrollTo(0, 0); try { q.focus(); } catch (e) {} });
   Array.prototype.forEach.call(document.querySelectorAll("[data-unsave]"), function (b) { b.addEventListener("click", function () { unsave(b.getAttribute("data-unsave")); render(); }); });
   Array.prototype.forEach.call(document.querySelectorAll("[data-cal]"), function (b) { b.addEventListener("click", function () { openCal(+b.getAttribute("data-cal")); }); });
   if (!q) renderChips();
@@ -446,9 +511,13 @@ function fetchData(done, fail) {
 // Try Again shows only after a check fails.
 var POLL_MS = 120000, BACK_MS = 30000, lastCheck = 0, checking = false;
 function same(a, b) { try { return JSON.stringify(a.services) === JSON.stringify(b.services); } catch (e) { return false; } }
+// A reply worth showing: at least one service could be read. When the sheet can't be read at all (failed, with no
+// good copy on the script's side), every service is unreadable, and the phone keeps the teams it already has.
+function usable(d) { return !!(d && d.services && d.services.some(function (s) { return !unread(s); })); }
 // New data. If the first load failed, this is the first data, so the link's filters still apply.
 function got(d) {
   if (!DATA) { DATA = d; start(); return; }
+  if (d.failed && Date.parse(d.updated) < Date.parse(DATA.updated)) return;   // an older good copy never replaces newer teams
   if (same(DATA, d)) { DATA.updated = d.updated; setStatus(); return; }
   load(d);
 }
@@ -479,7 +548,12 @@ function setStatus() {
 }
 function checkNow() {
   if (checking) return;
-  var ok = function (d) { checking = false; failed = false; lastCheck = Date.now(); document.getElementById("refresh").classList.add("hide"); got(d); setStatus(); };
+  var ok = function (d) {
+    checking = false; lastCheck = Date.now();
+    if (!usable(d)) { refreshFailed(); return; }   // the sheet couldn't be read: keep what's on screen
+    failed = false; document.getElementById("refresh").classList.add("hide"); got(d);
+    if (d.failed) refreshFailed(); else setStatus();   // the script sent its last good copy: say the check didn't get through
+  };
   var bad = function () { checking = false; lastCheck = Date.now(); refreshFailed(); };
   if (DATA_URL) { checking = true; fetchData(ok, bad); return; }
   if (typeof google === "undefined" || !google.script) return;
@@ -499,13 +573,25 @@ function start() {
   me = String(WANT_ME || "").replace(/\s+/g, " ").trim().slice(0, 80);
   render();
 }
-if (DATA) { lastCheck = Date.now(); start(); }
+if (DATA && usable(DATA)) { lastCheck = Date.now(); start(); if (DATA.failed) refreshFailed(); }
+else if (!DATA_URL) { DATA = null; lastCheck = Date.now(); refreshFailed(); }   // the script couldn't read the sheet: the loading card says so
 else {
   if (WANT_ME) document.getElementById("loadtitle").textContent = "Loading your spots…";
   lastCheck = Date.now();   // the first load counts as a check, so opening the page doesn't ask twice
-  // One automatic retry after 3 seconds, then Try Again (the 2-minute checks keep trying too).
-  var first = function (d) { lastCheck = Date.now(); if (!DATA) { DATA = d; start(); } };
-  fetchData(first, function () { setTimeout(function () { if (!DATA) fetchData(first, function () { lastCheck = Date.now(); refreshFailed(); }); }, 3000); });
+  // Up to 4 automatic retries, each after a random 2 to 8 seconds (so a crowd opening the link at once spreads out),
+  // then Try Again (the 2-minute checks keep trying too). A reply with no readable sheet counts as a failed try.
+  var FIRST_RETRIES = 4, RETRY_MIN_MS = 2000, RETRY_MAX_MS = 8000, tries = 0;
+  var first = function (d) {
+    lastCheck = Date.now(); if (DATA) return;
+    if (!usable(d)) { firstFailed(); return; }
+    DATA = d; start(); if (d.failed) refreshFailed();
+  };
+  var firstFailed = function () {
+    lastCheck = Date.now(); if (DATA) return;
+    if (tries++ >= FIRST_RETRIES) { refreshFailed(); return; }
+    setTimeout(function () { if (!DATA) fetchData(first, firstFailed); }, RETRY_MIN_MS + Math.floor(Math.random() * (RETRY_MAX_MS - RETRY_MIN_MS + 1)));
+  };
+  fetchData(first, firstFailed);
 }
 </script>
 </body>
