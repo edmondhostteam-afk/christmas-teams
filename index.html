@@ -113,7 +113,8 @@ var DATA_URL = "https://script.google.com/macros/s/AKfycbxQh7Fpin-4T6veKJG9H_hzH
 var WANT = String(new URLSearchParams(location.search).get("s") || "").toUpperCase().replace(/[^A-Z0-9]+/g, "");
 var WANT_TEAM = String(new URLSearchParams(location.search).get("t") || "").toLowerCase().replace(/[^a-z]+/g, "");
 var WANT_ME = String(new URLSearchParams(location.search).get("me") || "").replace(/\/+$/, "");   // ?me=Jane+Smith opens that person's spots
-var SHARE_BASE = "https://edmondhostteam-afk.github.io/christmas-teams/";   // the link volunteers get
+var SHARE_BASE = "https://go2.lc/htchristmasteams";   // Share my Schedule sends the short link (go2.lc redirects here)
+(function () { var s = location.search, c = s.replace(/(\/|%2F)+$/i, "").replace(/%20/g, "+"); if (c !== s) { try { history.replaceState(null, "", location.pathname + c + location.hash); } catch (e) {} } })();   // the link volunteers get
 var me = "";        // the name whose spots are showing, or "" for the usual page
 var fromMe = "";    // set when a team was opened from someone's spots, so the page offers a way back
 var cur = null;     // a service key, or "ALL" for every service time
