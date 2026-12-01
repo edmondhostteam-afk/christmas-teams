@@ -94,7 +94,7 @@ footer a{color:var(--red);font-weight:600;overflow-wrap:anywhere}
 </head>
 <body>
 <header>
-  <div class="row"><h1>Christmas Teams</h1><button class="refresh" id="refresh" type="button">Refresh</button></div>
+  <div class="row"><h1>Christmas Teams</h1><button class="refresh hide" id="refresh" type="button">Try Again</button></div>
   <p id="updated">Life.Church Edmond Host Team</p>
 </header>
 <div id="backbar" class="hide"><button type="button" class="back" id="backme">‹ Back to your spots</button></div>
@@ -185,7 +185,7 @@ function teamLines(t) {
 
 // A service whose sheet couldn't be read (tab missing or renamed, or column C isn't the name column).
 function unread(s) { return s.unreadable || !s.teams.length; }
-function unreadCard(s) { return '<section class="card"><p class="empty">The ' + esc(svcName(s)) + " sheet couldn’t be read. Try Refresh in a minute.</p></section>"; }
+function unreadCard(s) { return '<section class="card"><p class="empty">The ' + esc(svcName(s)) + " sheet couldn’t be read right now. This page updates on its own once it can.</p></section>"; }
 function svcName(s) { return (s.day === "Christmas Eve" ? "Christmas Eve, Dec 24" : s.day) + ", " + s.time; }
 function teamCard(t, title, sub) {
   return '<section class="card team"><h3>' + esc(title) + '<span class="n">' + t.filled + " of " + t.total + "</span></h3>" + (sub ? '<p class="meta" style="margin:2px 0 0">' + esc(sub) + "</p>" : "")
@@ -417,31 +417,50 @@ function fetchData(done, fail) {
   x.onload = function () { if (over) return; var d; try { if (x.status !== 200) throw 0; d = JSON.parse(x.responseText); if (!d || !d.services) throw 0; } catch (e) { return no(); } over = true; done(d); };
   x.onerror = no; x.ontimeout = no; x.onabort = no; x.send();
 }
-// New data from Refresh. If the first load failed, this is the first data, so the link's filters still apply.
-function got(d) { if (!DATA) { DATA = d; start(); } else load(d); }
-function refreshFailed() {
-  document.getElementById("updated").textContent = DATA ? "Couldn’t refresh. Showing teams as of " + when(DATA.updated) + "." : "Couldn’t load the teams. Check your signal and tap Refresh.";
+// Auto-update (Nov 30, 2026): no Refresh button. The page checks for new data every 2 minutes while it's on screen, and right
+// away when someone comes back to it (switching apps, unlocking the phone). It redraws only when something changed, so the
+// screen doesn't jump. The script reads the sheet at most every 5 minutes, so a change shows up within about 5 to 7 minutes.
+// Try Again shows only after a check fails.
+var POLL_MS = 120000, BACK_MS = 30000, lastCheck = 0, checking = false;
+function same(a, b) { try { return JSON.stringify(a.services) === JSON.stringify(b.services); } catch (e) { return false; } }
+// New data. If the first load failed, this is the first data, so the link's filters still apply.
+function got(d) {
+  if (!DATA) { DATA = d; start(); return; }
+  if (same(DATA, d)) { DATA.updated = d.updated; document.getElementById("updated").textContent = "Updated " + when(DATA.updated) + "."; return; }
+  load(d);
 }
-document.getElementById("refresh").addEventListener("click", function () {
-  var b = this;
-  if (DATA_URL) { b.disabled = true; b.textContent = "Loading"; fetchData(function (d) { b.disabled = false; b.textContent = "Refresh"; got(d); }, function () { b.disabled = false; b.textContent = "Refresh"; refreshFailed(); }); return; }
-  if (typeof google === "undefined" || !google.script) { render(); return; }
-  b.disabled = true; b.textContent = "Loading";
-  google.script.run.withSuccessHandler(function (d) { b.disabled = false; b.textContent = "Refresh"; got(d); })
-    .withFailureHandler(function () { b.disabled = false; b.textContent = "Refresh"; refreshFailed(); }).getData();
-});
+function refreshFailed() {
+  document.getElementById("refresh").classList.remove("hide");
+  document.getElementById("updated").textContent = DATA ? "Couldn’t check for updates. Showing teams as of " + when(DATA.updated) + "." : "Couldn’t load the teams. Check your signal and tap Try Again.";
+}
+function checkNow() {
+  if (checking) return;
+  var ok = function (d) { checking = false; lastCheck = Date.now(); document.getElementById("refresh").classList.add("hide"); got(d); };
+  var bad = function () { checking = false; lastCheck = Date.now(); refreshFailed(); };
+  if (DATA_URL) { checking = true; fetchData(ok, bad); return; }
+  if (typeof google === "undefined" || !google.script) return;
+  checking = true; google.script.run.withSuccessHandler(ok).withFailureHandler(bad).getData();
+}
+function onScreen() { return document.visibilityState !== "hidden"; }
+setInterval(function () { if (onScreen()) checkNow(); }, POLL_MS);
+function backAgain() { if (onScreen() && Date.now() - lastCheck > BACK_MS) checkNow(); }
+document.addEventListener("visibilitychange", backAgain);
+window.addEventListener("pageshow", backAgain);
+window.addEventListener("online", function () { checkNow(); });
+document.getElementById("refresh").addEventListener("click", function () { checkNow(); });
 function start() {
   cur = WANT === "ALL" ? "ALL" : DATA.services.some(function (s) { return s.key === WANT; }) ? WANT : defaultKey();
   team = allTeams().filter(function (n) { return WANT_TEAM && slug(n) === WANT_TEAM; })[0] || "";
   me = String(WANT_ME || "").replace(/\s+/g, " ").trim().slice(0, 80);
   render();
 }
-if (DATA) start();
+if (DATA) { lastCheck = Date.now(); start(); }
 else {
   document.getElementById("updated").textContent = "Loading the teams…";
-  // One automatic retry after 3 seconds, then ask for Refresh.
-  var first = function (d) { if (!DATA) { DATA = d; start(); } };
-  fetchData(first, function () { setTimeout(function () { if (!DATA) fetchData(first, refreshFailed); }, 3000); });
+  lastCheck = Date.now();   // the first load counts as a check, so opening the page doesn't ask twice
+  // One automatic retry after 3 seconds, then Try Again (the 2-minute checks keep trying too).
+  var first = function (d) { lastCheck = Date.now(); if (!DATA) { DATA = d; start(); } };
+  fetchData(first, function () { setTimeout(function () { if (!DATA) fetchData(first, function () { lastCheck = Date.now(); refreshFailed(); }); }, 3000); });
 }
 </script>
 </body>
