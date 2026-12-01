@@ -1,0 +1,252 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="theme-color" content="#3a1414">
+<meta name="robots" content="noindex">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Christmas Teams</title>
+<style>
+:root{
+  --cream:#efe4c8;--cream-2:#f7f0de;--red:#a9170d;--maroon:#3a1414;--ink:#2a1a17;--muted:#7a6a62;--line:#e4d7b8;
+  --card:#fffdf8;--gold:#b8860b;--ok:#2f6b3a;--open:#9a8a80;--bar:#e9dcbc;
+}
+*{box-sizing:border-box}
+html,body{margin:0;background:var(--cream);color:var(--ink);font:16px/1.4 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;-webkit-text-size-adjust:100%}
+header{background:var(--maroon);color:#fff;padding:18px 16px 14px;padding-top:calc(18px + env(safe-area-inset-top,0px))}
+header h1{margin:0;font-size:24px;line-height:1.2;letter-spacing:-.01em}
+header p{margin:4px 0 0;font-size:14px;color:#f1dfd9}
+.row{display:flex;align-items:center;gap:8px}
+.refresh{margin-left:auto;background:transparent;border:1px solid rgba(255,255,255,.5);color:#fff;border-radius:999px;padding:6px 12px;font:inherit;font-size:14px;min-height:36px}
+.find{padding:12px 16px 4px}
+.find input{width:100%;font:inherit;font-size:17px;padding:11px 14px;border:1px solid var(--line);border-radius:12px;background:#fff;color:var(--ink)}
+.chips{display:flex;gap:8px;overflow-x:auto;padding:10px 16px 12px;-webkit-overflow-scrolling:touch;scrollbar-width:none}
+.chips::-webkit-scrollbar{display:none}
+.chip{flex:0 0 auto;border:1px solid var(--line);background:var(--card);color:var(--ink);border-radius:14px;padding:7px 12px;font:inherit;font-size:14px;line-height:1.2;text-align:left;min-height:44px}
+.chip small{display:block;font-size:11px;color:var(--muted);text-transform:uppercase;letter-spacing:.04em}
+.chip[aria-pressed="true"]{background:var(--maroon);border-color:var(--maroon);color:#fff}
+.chip[aria-pressed="true"] small{color:#f1dfd9}
+.ftoggle{display:flex;align-items:center;gap:10px;width:calc(100% - 32px);margin:10px 16px 12px;padding:9px 12px 9px 14px;border:1px solid var(--line);border-radius:14px;background:var(--card);color:var(--ink);font:inherit;text-align:left;min-height:48px;cursor:pointer}
+.fsum{flex:1 1 auto;min-width:0}
+.fsum small{display:block;font-size:11px;color:var(--muted);text-transform:uppercase;letter-spacing:.04em}
+.fsum b{display:block;font-size:15px;line-height:1.25;overflow-wrap:anywhere}
+.fbtn{flex:0 0 auto;font-size:14px;font-weight:600;color:var(--red);white-space:nowrap}
+.fbtn i{display:inline-block;font-style:normal;transition:transform .15s}
+.ftoggle[aria-expanded="true"]{margin-bottom:4px}
+.ftoggle[aria-expanded="true"] .fbtn i{transform:rotate(180deg)}
+.chips.tchips{padding-top:0}
+.tchips .chip{min-height:40px;padding:9px 14px;border-radius:999px}
+.chip.all{font-weight:600}
+.label{padding:2px 16px 0;margin:0;font-size:12px;font-weight:700;letter-spacing:.05em;text-transform:uppercase;color:var(--muted)}
+button.card{display:block;width:100%;border:0;text-align:left;font:inherit;color:inherit;cursor:pointer}
+.go{float:right;color:var(--red);font-weight:600;font-size:14px}
+main{padding:0 16px 40px}
+.card{background:var(--card);border-radius:16px;padding:16px;margin:0 0 12px;box-shadow:0 1px 2px rgba(58,20,20,.06)}
+.svc h2{margin:0;font-size:21px;line-height:1.25}
+.pill{display:inline-block;font-size:11px;font-weight:700;letter-spacing:.05em;text-transform:uppercase;border-radius:999px;padding:3px 8px;vertical-align:middle}
+.peak{background:var(--red);color:#fff;margin-left:6px}
+.meta{color:var(--muted);font-size:14px;margin:6px 0 0}
+.big{font-size:15px;margin:10px 0 6px}
+.bar{height:8px;border-radius:999px;background:var(--bar);overflow:hidden}
+.bar span{display:block;height:100%;background:var(--red);border-radius:999px}
+.bar.full span{background:var(--maroon)}
+.team h3{margin:0;font-size:18px;display:flex;align-items:baseline;gap:8px}
+.team h3 .n{margin-left:auto;font-size:14px;font-weight:600;color:var(--muted)}
+.team .bar{margin:8px 0 10px}
+ul{list-style:none;margin:0;padding:0}
+li{display:flex;align-items:flex-start;gap:10px;padding:9px 0;border-top:1px solid var(--line)}
+li:first-child{border-top:0}
+.lab{flex:1 1 auto;min-width:0;color:var(--muted);font-size:15px}
+.lab .star{color:var(--gold)}
+.lab .t{display:inline-block;margin-left:4px;font-size:12px;color:var(--red);font-weight:600;white-space:nowrap}
+.who{flex:0 1 auto;text-align:right;font-weight:600;font-size:15px;overflow-wrap:anywhere}
+.who.open{color:var(--open);font-weight:500}
+.hit{display:block;padding:10px 0;border-top:1px solid var(--line)}
+.hit:first-child{border-top:0}
+.hit b{display:block}
+.hit span{color:var(--muted);font-size:14px}
+.empty{color:var(--muted);text-align:center;padding:20px 8px}
+footer{color:var(--muted);font-size:13px;text-align:center;padding:0 24px 32px}
+.hide{display:none}
+</style>
+</head>
+<body>
+<header>
+  <div class="row"><h1>Christmas Teams</h1><button class="refresh" id="refresh" type="button">Refresh</button></div>
+  <p id="updated">Life.Church Edmond Host Team</p>
+</header>
+<div class="find"><input type="search" id="q" placeholder="Find a name" aria-label="Find a name" autocomplete="off"></div>
+<div id="filters">
+<button type="button" class="ftoggle" id="ftoggle" aria-expanded="false" aria-controls="fpanel"><span class="fsum"><small>Showing</small><b id="fsum"></b></span><span class="fbtn" id="fbtn">Filter <i aria-hidden="true">▾</i></span></button>
+<div id="fpanel" class="hide"><p class="label">Service time</p>
+<nav class="chips" id="chips" aria-label="Service times"></nav>
+<p class="label">Team</p>
+<nav class="chips tchips" id="tchips" aria-label="Teams"></nav></div></div>
+<main id="main"></main>
+<footer>Read only. To change a spot, reach out to your coach or the Host Team.</footer>
+<script>
+var DATA = null;   // null on the Google Site copy, which fetches it from DATA_URL
+var DATA_URL = "https://script.google.com/macros/s/AKfycbxQh7Fpin-4T6veKJG9H_hzHCWuzQEfNu4X5tfmKr3e6fP0fDewqMp8mh4uZlJWYfBn/exec";
+var WANT = String(new URLSearchParams(location.search).get("s") || "").toUpperCase().replace(/\s+/g, "");
+var WANT_TEAM = String(new URLSearchParams(location.search).get("t") || "").toLowerCase().replace(/[^a-z]+/g, "");
+var cur = null;     // a service key, or "ALL" for every service time
+var team = "";      // a team name, or "" for every team
+var TEAM_ORDER = ["Parking", "Greeter", "Usher", "Hospitality", "Prep", "Coach", "Candle Coordinators", "Team Hospitality Coordinator", "Teardown & Reset"];
+
+function esc(s) { return String(s == null ? "" : s).replace(/[&<>"']/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]; }); }
+function norm(s) { return String(s || "").normalize("NFD").replace(/[̀-ͯ]/g, "").toLowerCase().replace(/[^a-z\s]/g, " ").replace(/\s+/g, " ").trim(); }
+function short(s) { return s.day.replace("Christmas Eve", "Eve").replace(/, Dec \d+/, "") + " " + s.time.replace(":00", "").replace(" PM", "").replace(" AM", "a"); }
+function chipDay(s) { return s.day === "Christmas Eve" ? "Christmas Eve" : s.day.replace(/^(\w+), /, "$1 "); }
+function when(iso) { var d = new Date(iso); return isNaN(d) ? "" : d.toLocaleString([], { weekday: "short", hour: "numeric", minute: "2-digit" }); }
+function svcStart(s) { var m = s.time.match(/(\d+):(\d+)\s*(AM|PM)/i), p = s.date.split("-"); return new Date(+p[0], +p[1] - 1, +p[2], (+m[1] % 12) + (/pm/i.test(m[3]) ? 12 : 0), +m[2]); }
+
+// The next service that hasn't ended (about 90 minutes after it starts), or the first one before the season.
+function defaultKey() {
+  var now = Date.now();
+  for (var i = 0; i < DATA.services.length; i++) { if (svcStart(DATA.services[i]).getTime() + 90 * 60000 > now) return DATA.services[i].key; }
+  return DATA.services[DATA.services.length - 1].key;
+}
+
+function slug(s) { return String(s || "").toLowerCase().replace(/[^a-z]+/g, ""); }
+// Every team on any sheet, in the usual order, then any others.
+function allTeams() {
+  var seen = {}, extra = [];
+  DATA.services.forEach(function (s) { s.teams.forEach(function (t) { if (!seen[t.name]) { seen[t.name] = 1; if (TEAM_ORDER.indexOf(t.name) < 0) extra.push(t.name); } }); });
+  return TEAM_ORDER.filter(function (n) { return seen[n]; }).concat(extra);
+}
+function pick(k, t) { if (k != null) cur = k; if (t != null) team = t; document.getElementById("q").value = ""; render(); window.scrollTo(0, 0); }
+
+function renderChips() {
+  document.getElementById("chips").innerHTML = '<button class="chip all" type="button" data-k="ALL" aria-pressed="' + (cur === "ALL") + '"><small>Every</small>All times</button>'
+    + DATA.services.map(function (s) {
+      return '<button class="chip" type="button" data-k="' + esc(s.key) + '" aria-pressed="' + (s.key === cur) + '"><small>' + esc(chipDay(s)) + "</small>" + esc(s.time) + "</button>";
+    }).join("");
+  document.getElementById("tchips").innerHTML = '<button class="chip all" type="button" data-t="" aria-pressed="' + (team === "") + '">All teams</button>'
+    + allTeams().map(function (n) { return '<button class="chip" type="button" data-t="' + esc(n) + '" aria-pressed="' + (n === team) + '">' + esc(n) + "</button>"; }).join("");
+  Array.prototype.forEach.call(document.querySelectorAll("#chips .chip"), function (b) { b.addEventListener("click", function () { pick(b.getAttribute("data-k"), null); }); });
+  Array.prototype.forEach.call(document.querySelectorAll("#tchips .chip"), function (b) { b.addEventListener("click", function () { pick(null, b.getAttribute("data-t")); }); });
+  var s = DATA.services.filter(function (x) { return x.key === cur; })[0];
+  document.getElementById("fsum").textContent = (cur === "ALL" ? "All times" : s ? svcName(s) : "") + " · " + (team || "All teams");
+  if (filtersOpen) centerChips();
+}
+// The filters fold into one bar that says what's showing; tap it to pick a time or team, and tap again to fold it.
+var filtersOpen = false;
+function centerChips() { ["chips", "tchips"].forEach(function (id) { var on = document.querySelector("#" + id + ' .chip[aria-pressed="true"]'), row = document.getElementById(id); if (on && row) row.scrollLeft = Math.max(0, on.offsetLeft - (row.clientWidth - on.offsetWidth) / 2); }); }
+function setFilters(open) {
+  filtersOpen = open;
+  document.getElementById("fpanel").classList.toggle("hide", !open);
+  document.getElementById("ftoggle").setAttribute("aria-expanded", String(open));
+  document.getElementById("fbtn").innerHTML = (open ? "Done" : "Filter") + ' <i aria-hidden="true">▾</i>';
+  if (open) centerChips();
+}
+
+function bar(f, n) { var p = n ? Math.round(100 * Math.min(f, n) / n) : 0; return '<div class="bar' + (n && f >= n ? " full" : "") + '"><span style="width:' + p + '%"></span></div>'; }
+
+// Each label once, in sheet order: the names on it, then how many are still open.
+function teamLines(t) {
+  var order = [], by = {};
+  t.lines.forEach(function (l) { if (!by[l.label]) { by[l.label] = { label: l.label, leader: l.leader, arrive: l.arrive, names: [], open: 0 }; order.push(l.label); } if (l.name) by[l.label].names.push(l.name); else by[l.label].open++; });
+  var out = [];
+  order.forEach(function (k) {
+    var g = by[k], lab = (g.leader ? '<span class="star">★</span> ' : "") + esc(g.label) + (g.arrive ? '<span class="t">Arrive ' + esc(g.arrive) + "</span>" : "");
+    g.names.forEach(function (n) { out.push('<li><span class="lab">' + lab + '</span><span class="who">' + esc(n) + "</span></li>"); });
+    if (g.open) out.push('<li><span class="lab">' + lab + '</span><span class="who open">' + (g.open === 1 ? "Open" : g.open + " open") + "</span></li>");
+  });
+  return out.join("");
+}
+
+function svcName(s) { return (s.day === "Christmas Eve" ? "Christmas Eve, Dec 24" : s.day) + ", " + s.time; }
+function teamCard(t, title, sub) {
+  return '<section class="card team"><h3>' + esc(title) + '<span class="n">' + t.filled + " of " + t.total + "</span></h3>" + (sub ? '<p class="meta" style="margin:2px 0 0">' + esc(sub) + "</p>" : "")
+    + bar(t.filled, t.total) + "<ul>" + teamLines(t) + "</ul></section>";
+}
+
+// One team at one service, or one team at every service.
+function renderTeam() {
+  var svcs = cur === "ALL" ? DATA.services : DATA.services.filter(function (x) { return x.key === cur; });
+  var found = [];
+  svcs.forEach(function (s) { s.teams.forEach(function (t) { if (t.name === team) found.push({ s: s, t: t }); }); });
+  if (cur !== "ALL") {
+    var s = svcs[0]; if (!s) return "";
+    if (!found.length) return '<section class="card"><p class="empty">There’s no ' + esc(team) + " team on the " + esc(svcName(s)) + " sheet.</p></section>";
+    return teamCard(found[0].t, team, "Team huddle at " + s.huddle + (s.peak ? ". Peak service" : "") + ".");   // the Showing bar names the service
+  }
+  if (!found.length) return '<section class="card"><p class="empty">No ' + esc(team) + " team on the sheets yet.</p></section>";
+  // No summary card: the Showing bar already says "All times · <team>".
+  return found.map(function (x) { return teamCard(x.t, svcName(x.s), "Team huddle at " + x.s.huddle + (x.s.peak ? ". Peak service" : "") + "."); }).join("");
+}
+
+// Every service at a glance; tap one to open it.
+function renderAll() {
+  return DATA.services.map(function (s) {
+    var f = 0, n = 0; s.teams.forEach(function (t) { f += t.filled; n += t.total; });
+    return '<button type="button" class="card svc" data-open="' + esc(s.key) + '"><span class="go">Open ›</span><h2 style="font-size:19px">' + esc(svcName(s)) + (s.peak ? '<span class="pill peak">Peak</span>' : "") + "</h2>"
+      + '<p class="meta">Team huddle at ' + esc(s.huddle) + '</p><p class="big"><b>' + f + " of " + n + "</b> spots filled</p>" + bar(f, n) + "</button>";
+  }).join("");
+}
+
+function renderService() {
+  if (team) return renderTeam();
+  if (cur === "ALL") return renderAll();
+  var s = DATA.services.filter(function (x) { return x.key === cur; })[0]; if (!s) return "";
+  var f = 0, n = 0; s.teams.forEach(function (t) { f += t.filled; n += t.total; });
+  var head = '<section class="card svc"><h2>' + esc(s.day === "Christmas Eve" ? "Christmas Eve, Dec 24" : s.day) + ", " + esc(s.time) + (s.peak ? '<span class="pill peak">Peak</span>' : "") + "</h2>"
+    + '<p class="meta">Team huddle at ' + esc(s.huddle) + "</p>"
+    + '<p class="big"><b>' + f + " of " + n + "</b> spots filled</p>" + bar(f, n) + "</section>";
+  if (!s.teams.length) return head + '<p class="empty">This sheet couldn’t be read. Try Refresh.</p>';
+  return head + s.teams.map(function (t) {
+    return '<section class="card team"><h3>' + esc(t.name) + '<span class="n">' + t.filled + " of " + t.total + "</span></h3>" + bar(t.filled, t.total) + "<ul>" + teamLines(t) + "</ul></section>";
+  }).join("");
+}
+
+function renderSearch(q) {
+  var w = norm(q).split(" ").filter(Boolean), hits = [];
+  DATA.services.forEach(function (s) { s.teams.forEach(function (t) { t.lines.forEach(function (l) {
+    var n = norm(l.name); if (n && w.every(function (x) { return n.split(" ").some(function (p) { return p.indexOf(x) === 0; }); })) hits.push({ s: s, t: t, l: l });
+  }); }); });
+  if (!hits.length) return '<section class="card"><p class="empty">No one by that name on the sheets yet.</p></section>';
+  return '<section class="card">' + hits.map(function (h) {
+    return '<span class="hit"><b>' + esc(h.l.name) + "</b><span>" + esc(h.s.day + ", " + h.s.time) + ": " + esc(h.t.name) + ", " + esc(h.l.label) + (h.l.arrive ? " (arrive " + esc(h.l.arrive) + ")" : " (huddle " + esc(h.s.huddle) + ")") + "</span></span>";
+  }).join("") + "</section>";
+}
+
+function render() {
+  var q = document.getElementById("q").value.trim();
+  document.getElementById("filters").classList.toggle("hide", !!q);
+  document.getElementById("main").innerHTML = q.length >= 2 ? renderSearch(q) : renderService();
+  Array.prototype.forEach.call(document.querySelectorAll("[data-open]"), function (b) { b.addEventListener("click", function () { pick(b.getAttribute("data-open"), null); }); });
+  if (!q) renderChips();
+  document.getElementById("updated").textContent = "Updated " + when(DATA.updated) + ".";
+}
+
+function load(data) { DATA = data; if (cur !== "ALL" && !DATA.services.some(function (s) { return s.key === cur; })) cur = defaultKey(); if (team && allTeams().indexOf(team) < 0) team = ""; render(); }
+
+document.getElementById("q").addEventListener("input", render);
+document.getElementById("ftoggle").addEventListener("click", function () { setFilters(!filtersOpen); });
+// The Google Site copy fetches the data (no Google sign-in goes with it, so the multi-account bug can't block it).
+function fetchData(done, fail) {
+  var x = new XMLHttpRequest(); x.open("GET", DATA_URL + "?format=json&t=" + Date.now());
+  x.onload = function () { try { if (x.status !== 200) throw 0; done(JSON.parse(x.responseText)); } catch (e) { fail(); } };
+  x.onerror = fail; x.send();
+}
+document.getElementById("refresh").addEventListener("click", function () {
+  var b = this;
+  if (DATA_URL) { b.disabled = true; b.textContent = "Loading"; fetchData(function (d) { b.disabled = false; b.textContent = "Refresh"; load(d); }, function () { b.disabled = false; b.textContent = "Refresh"; document.getElementById("updated").textContent = "Couldn’t refresh. Try again in a minute."; }); return; }
+  if (typeof google === "undefined" || !google.script) { render(); return; }
+  b.disabled = true; b.textContent = "Loading";
+  google.script.run.withSuccessHandler(function (d) { b.disabled = false; b.textContent = "Refresh"; load(d); })
+    .withFailureHandler(function () { b.disabled = false; b.textContent = "Refresh"; document.getElementById("updated").textContent = "Couldn’t refresh. Try again in a minute."; }).getData();
+});
+function start() {
+  cur = WANT === "ALL" ? "ALL" : DATA.services.some(function (s) { return s.key === WANT; }) ? WANT : defaultKey();
+  team = allTeams().filter(function (n) { return WANT_TEAM && slug(n) === WANT_TEAM; })[0] || "";
+  render();
+}
+if (DATA) start();
+else {
+  document.getElementById("updated").textContent = "Loading the teams…";
+  fetchData(function (d) { DATA = d; start(); }, function () { document.getElementById("updated").textContent = "Couldn’t load the teams. Try Refresh in a minute."; });
+}
+</script>
+</body>
+</html>
