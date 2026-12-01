@@ -318,7 +318,7 @@ function spotCard(x) {
     + "<dt>Spot</dt><dd>" + (x.l.leader ? '<span class="star" style="color:var(--gold)">★</span> ' : "") + esc(x.l.label) + "</dd>"
     + "<dt>" + esc(a.what) + "</dt><dd>" + esc(a.when) + "</dd>"
     + (leads.length ? "<dt>" + (leads.length > 1 ? "Leaders" : "Leader") + "</dt><dd>" + esc(leads.join(", ")) + "</dd>" : "")
-    + "<dt>Team so far</dt><dd>" + x.t.filled + " of " + x.t.total + " spots filled</dd></dl>"
+    + "</dl>"   // how full the team is stays on See the team
     + '<div class="acts">' + calLink([x], "Add to Calendar") + '<button type="button" class="btn" data-svc="' + esc(x.s.key) + '" data-team="' + esc(x.t.name) + '">See the team ›</button></div></section>';
 }
 
