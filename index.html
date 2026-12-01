@@ -5,7 +5,7 @@
 <meta name="theme-color" content="#3a1414">
 <meta name="robots" content="noindex">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>Christmas Teams</title>
+<title>Christmas Teams · Life.Church Edmond Host Team</title>
 <style>
 :root{
   --cream:#efe4c8;--cream-2:#f7f0de;--red:#a9170d;--maroon:#3a1414;--ink:#2a1a17;--muted:#7a6a62;--line:#e4d7b8;
@@ -15,7 +15,9 @@
 html,body{margin:0;background:var(--cream);color:var(--ink);font:16px/1.4 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;-webkit-text-size-adjust:100%}
 header{background:var(--maroon);color:#fff;padding:18px 16px 14px;padding-top:calc(18px + env(safe-area-inset-top,0px))}
 header h1{margin:0;font-size:24px;line-height:1.2;letter-spacing:-.01em}
-header p{margin:4px 0 0;font-size:14px;color:#f1dfd9}
+header .kicker{margin:0 0 2px;font-size:12px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:#f1dfd9}
+header .status{margin:8px 0 0;font-size:14px;color:#f1dfd9}
+header .status.warn{display:inline-block;padding:4px 10px;border-radius:8px;background:#f6e2b3;color:#4a3000;font-weight:600}
 .row{display:flex;align-items:center;gap:8px}
 .refresh{margin-left:auto;background:transparent;border:1px solid rgba(255,255,255,.5);color:#fff;border-radius:999px;padding:6px 12px;font:inherit;font-size:14px;min-height:44px;padding:6px 14px}
 .find{padding:12px 16px 4px}
@@ -94,8 +96,9 @@ footer a{color:var(--red);font-weight:600;overflow-wrap:anywhere}
 </head>
 <body>
 <header>
+  <p class="kicker">Life.Church Edmond · Host Team</p>
   <div class="row"><h1>Christmas Teams</h1><button class="refresh hide" id="refresh" type="button">Try Again</button></div>
-  <p id="updated">Life.Church Edmond Host Team</p>
+  <p id="updated" class="status hide" role="status"></p>
 </header>
 <div id="backbar" class="hide"><button type="button" class="back" id="backme">‹ Back to your spots</button></div>
 <div class="find"><input type="search" id="q" placeholder="Find a name" aria-label="Find a name" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false"></div>
@@ -402,7 +405,7 @@ function render() {
   Array.prototype.forEach.call(document.querySelectorAll("[data-unsave]"), function (b) { b.addEventListener("click", function () { unsave(b.getAttribute("data-unsave")); render(); }); });
   Array.prototype.forEach.call(document.querySelectorAll("[data-cal]"), function (b) { b.addEventListener("click", function () { openCal(+b.getAttribute("data-cal")); }); });
   if (!q) renderChips();
-  document.getElementById("updated").textContent = "Updated " + when(DATA.updated) + ".";
+  setStatus();
 }
 
 function load(data) { DATA = data; if (cur !== "ALL" && !DATA.services.some(function (s) { return s.key === cur; })) cur = defaultKey(); if (team && allTeams().indexOf(team) < 0) team = ""; render(); }
@@ -426,16 +429,27 @@ function same(a, b) { try { return JSON.stringify(a.services) === JSON.stringify
 // New data. If the first load failed, this is the first data, so the link's filters still apply.
 function got(d) {
   if (!DATA) { DATA = d; start(); return; }
-  if (same(DATA, d)) { DATA.updated = d.updated; document.getElementById("updated").textContent = "Updated " + when(DATA.updated) + "."; return; }
+  if (same(DATA, d)) { DATA.updated = d.updated; setStatus(); return; }
   load(d);
 }
 function refreshFailed() {
+  failed = true;
   document.getElementById("refresh").classList.remove("hide");
-  document.getElementById("updated").textContent = DATA ? "Couldn’t check for updates. Showing teams as of " + when(DATA.updated) + "." : "Couldn’t load the teams. Check your signal and tap Try Again.";
+  showStatus(DATA ? "Couldn’t check for updates. Showing teams as of " + when(DATA.updated) + "." : "Couldn’t load the teams. Check your signal and tap Try Again.", true);
+}
+// The header shows no time while things are fresh (the page updates itself). A note shows only while loading, after a
+// failed check, or when the teams on screen are more than 15 minutes old (the sheet couldn't be read for a while).
+var failed = false, STALE_MS = 15 * 60000;
+function showStatus(text, warn) { var e = document.getElementById("updated"); e.textContent = text || ""; e.classList.toggle("hide", !text); e.classList.toggle("warn", !!warn); }
+function setStatus() {
+  if (failed) return;
+  var t = DATA ? Date.parse(DATA.updated) : NaN;
+  if (DATA && !isNaN(t) && Date.now() - t > STALE_MS) showStatus("Last updated " + when(DATA.updated) + ". Checking for newer spots.", true);
+  else showStatus("", false);
 }
 function checkNow() {
   if (checking) return;
-  var ok = function (d) { checking = false; lastCheck = Date.now(); document.getElementById("refresh").classList.add("hide"); got(d); };
+  var ok = function (d) { checking = false; failed = false; lastCheck = Date.now(); document.getElementById("refresh").classList.add("hide"); got(d); setStatus(); };
   var bad = function () { checking = false; lastCheck = Date.now(); refreshFailed(); };
   if (DATA_URL) { checking = true; fetchData(ok, bad); return; }
   if (typeof google === "undefined" || !google.script) return;
@@ -456,7 +470,7 @@ function start() {
 }
 if (DATA) { lastCheck = Date.now(); start(); }
 else {
-  document.getElementById("updated").textContent = "Loading the teams…";
+  showStatus("Loading the teams…", false);
   lastCheck = Date.now();   // the first load counts as a check, so opening the page doesn't ask twice
   // One automatic retry after 3 seconds, then Try Again (the 2-minute checks keep trying too).
   var first = function (d) { lastCheck = Date.now(); if (!DATA) { DATA = d; start(); } };
