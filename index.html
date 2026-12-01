@@ -100,9 +100,9 @@ footer a{color:var(--red);font-weight:600;overflow-wrap:anywhere}
 <script>
 var DATA = null;   // null on the Google Site copy, which fetches it from DATA_URL
 var DATA_URL = "https://script.google.com/macros/s/AKfycbxQh7Fpin-4T6veKJG9H_hzHCWuzQEfNu4X5tfmKr3e6fP0fDewqMp8mh4uZlJWYfBn/exec";
-var WANT = String(new URLSearchParams(location.search).get("s") || "").toUpperCase().replace(/\s+/g, "");
+var WANT = String(new URLSearchParams(location.search).get("s") || "").toUpperCase().replace(/[^A-Z0-9]+/g, "");
 var WANT_TEAM = String(new URLSearchParams(location.search).get("t") || "").toLowerCase().replace(/[^a-z]+/g, "");
-var WANT_ME = String(new URLSearchParams(location.search).get("me") || "");   // ?me=Jane+Smith opens that person's spots
+var WANT_ME = String(new URLSearchParams(location.search).get("me") || "").replace(/\/+$/, "");   // ?me=Jane+Smith opens that person's spots
 var SHARE_BASE = "https://edmondhostteam-afk.github.io/christmas-teams/";   // the link volunteers get
 var me = "";        // the name whose spots are showing, or "" for the usual page
 var cur = null;     // a service key, or "ALL" for every service time
