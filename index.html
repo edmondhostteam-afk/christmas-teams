@@ -110,6 +110,10 @@ body.loading #filters,body.loading .find,body.loading footer{display:none}
 .spin{flex:0 0 auto;width:28px;height:28px;border:3px solid var(--bar);border-top-color:var(--red);border-radius:50%;animation:spin .9s linear infinite}
 @keyframes spin{to{transform:rotate(360deg)}}
 @media (prefers-reduced-motion:reduce){.spin{animation:none}}
+/* After Christmas Eve: just the thank-you card. */
+body.closed #filters,body.closed .find,body.closed footer,body.closed #backbar{display:none}
+.closedcard{margin-top:16px}
+.closedcard h2{margin:0;font-size:21px;line-height:1.25}
 </style>
 </head>
 <body class="loading">
@@ -153,6 +157,23 @@ function short(s) { return s.day.replace("Christmas Eve", "Eve").replace(/, Dec 
 function chipDay(s) { return s.day === "Christmas Eve" ? "Christmas Eve" : s.day.replace(/^(\w+), /, "$1 "); }
 function when(iso) { var d = new Date(iso); return isNaN(d) ? "" : d.toLocaleString([], { weekday: "short", hour: "numeric", minute: "2-digit" }); }
 function svcStart(s) { var m = s.time.match(/(\d+):(\d+)\s*(AM|PM)/i), p = s.date.split("-"); return new Date(+p[0], +p[1] - 1, +p[2], (+m[1] % 12) + (/pm/i.test(m[3]) ? 12 : 0), +m[2]); }
+
+// Past days (Dec 3, 2026): a service drops off at midnight Central after its day, the same as the script (dropPast in
+// Code.gs). The phone checks too, on every update and every 2 minutes, so a page left open overnight or offline never
+// keeps a past day. With no days left, the page is closed: only a thank-you, and the saved names leave this phone.
+function dayOverAt(iso) { var p = String(iso).split("-"); return Date.UTC(+p[0], +p[1] - 1, +p[2] + 1, 6); }   // UTC-6 in December
+function prune(d) {
+  if (!d || d.closed || !d.services) return d;
+  var t = Date.now(), left = d.services.filter(function (s) { return t < dayOverAt(s.date); });
+  if (left.length === d.services.length) return d;
+  if (!left.length) return { updated: d.updated, closed: true, services: [] };
+  var out = JSON.parse(JSON.stringify(d)); out.services = left; out.past = (d.past || 0) + d.services.length - left.length;
+  return out;
+}
+function expire() { if (DATA && !DATA.closed) { var p = prune(DATA); if (p !== DATA) load(p); } }
+function closedCard() {
+  return '<section class="card closedcard"><h2>Thank you for serving this Christmas!</h2><p class="meta">The Christmas services are over, so this page no longer shows teams or names.</p></section>';
+}
 
 // The next service that hasn't ended (about 90 minutes after it starts), or the first one before the season.
 function defaultKey() {
@@ -401,7 +422,8 @@ function renderMe() {
   var found = findMe(me);
   if (!found.exact && found.close.length) return confirmCard(found.close);   // never open someone else's spots on a guess
   if (!found.exact) return '<section class="card me">' + BACK + '<span class="kick">Your spots</span><h2>' + esc(me) + "</h2>"
-    + '<p class="meta">We don’t see you on the sheets yet. If you signed up, you may not be placed yet. Check back soon, or reach out to the staff at <a href="mailto:edmondhostteamteam@life.church" style="color:var(--red);font-weight:600">edmondhostteamteam@life.church</a>.</p>'
+    + '<p class="meta">' + (DATA.past ? "We don’t see you on the sheets for the services still ahead. Past days no longer show here." : "We don’t see you on the sheets yet. If you signed up, you may not be placed yet. Check back soon,")
+    + (DATA.past ? " Questions? Reach out" : " or reach out") + ' to the staff at <a href="mailto:edmondhostteamteam@life.church" style="color:var(--red);font-weight:600">edmondhostteamteam@life.church</a>.</p>'
     + "</section>";
   var p = found.exact;
   remember(p.name);
@@ -476,6 +498,14 @@ function rememberedCard() {
 
 function render() {
   if (!DATA) return;   // still loading, or the first load failed
+  if (DATA.closed) {
+    document.body.classList.remove("loading"); document.body.classList.add("closed");
+    document.getElementById("main").innerHTML = closedCard();
+    document.getElementById("refresh").classList.add("hide"); showStatus("", false);
+    try { localStorage.removeItem(SAVED_KEY); localStorage.removeItem("christmasTeams.me"); } catch (e) {}
+    if (location.search) setAddress("");   // no name left in the address bar
+    return;
+  }
   var q = document.getElementById("q").value.trim();
   document.getElementById("filters").classList.toggle("hide", !!q || !!me);
   document.querySelector(".find").classList.toggle("hide", !!me && !q);   // no search bar on a personal page
@@ -494,7 +524,7 @@ function render() {
   setStatus();
 }
 
-function load(data) { DATA = data; if (cur !== "ALL" && !DATA.services.some(function (s) { return s.key === cur; })) cur = defaultKey(); if (team && allTeams().indexOf(team) < 0) team = ""; render(); }
+function load(data) { DATA = prune(data); if (DATA.closed) { render(); return; } if (cur !== "ALL" && !DATA.services.some(function (s) { return s.key === cur; })) cur = defaultKey(); if (team && allTeams().indexOf(team) < 0) team = ""; render(); }
 
 document.getElementById("q").addEventListener("input", render);
 document.getElementById("ftoggle").addEventListener("click", function () { setFilters(!filtersOpen); });
@@ -514,12 +544,14 @@ function fetchData(done, fail) {
 // Try Again shows only after a check fails.
 var POLL_MS = 120000, BACK_MS = 30000, lastCheck = 0, checking = false;
 function same(a, b) { try { return JSON.stringify(a.services) === JSON.stringify(b.services); } catch (e) { return false; } }
-// A reply worth showing: at least one service could be read. When the sheet can't be read at all (failed, with no
-// good copy on the script's side), every service is unreadable, and the phone keeps the teams it already has.
-function usable(d) { return !!(d && d.services && d.services.some(function (s) { return !unread(s); })); }
+// A reply worth showing: at least one service could be read, or Christmas is over (closed). When the sheet can't be read
+// at all (failed, with no good copy on the script's side), every service is unreadable, and the phone keeps what it has.
+function usable(d) { return !!(d && (d.closed || (d.services && d.services.some(function (s) { return !unread(s); })))); }
 // New data. If the first load failed, this is the first data, so the link's filters still apply.
 function got(d) {
+  d = prune(d);
   if (!DATA) { DATA = d; start(); return; }
+  if (d.closed) { load(d); return; }
   if (d.failed && Date.parse(d.updated) < Date.parse(DATA.updated)) return;   // an older good copy never replaces newer teams
   if (same(DATA, d)) { DATA.updated = d.updated; setStatus(); return; }
   load(d);
@@ -550,7 +582,7 @@ function setStatus() {
   else showStatus("", false);
 }
 function checkNow() {
-  if (checking) return;
+  if (checking || (DATA && DATA.closed)) return;   // closed: nothing more to fetch
   var ok = function (d) {
     checking = false; lastCheck = Date.now();
     if (!usable(d)) { lastWhy = "couldn’t read the sheet"; refreshFailed(); return; }   // the sheet couldn't be read: keep what's on screen
@@ -563,19 +595,22 @@ function checkNow() {
   checking = true; google.script.run.withSuccessHandler(ok).withFailureHandler(bad).getData();
 }
 function onScreen() { return document.visibilityState !== "hidden"; }
-setInterval(function () { if (onScreen()) checkNow(); }, POLL_MS);
-function backAgain() { if (onScreen() && Date.now() - lastCheck > BACK_MS) checkNow(); }
+setInterval(function () { expire(); if (onScreen()) checkNow(); }, POLL_MS);
+function backAgain() { expire(); if (onScreen() && Date.now() - lastCheck > BACK_MS) checkNow(); }
 document.addEventListener("visibilitychange", backAgain);
 window.addEventListener("pageshow", backAgain);
 window.addEventListener("online", function () { checkNow(); });
 document.getElementById("refresh").addEventListener("click", function () { checkNow(); });
 function start() {
+  DATA = prune(DATA);
   document.body.classList.remove("loading");
+  if (DATA.closed) { render(); return; }
   cur = WANT === "ALL" ? "ALL" : DATA.services.some(function (s) { return s.key === WANT; }) ? WANT : defaultKey();
   team = allTeams().filter(function (n) { return WANT_TEAM && slug(n) === WANT_TEAM; })[0] || "";
   me = String(WANT_ME || "").replace(/\s+/g, " ").trim().slice(0, 80);
   render();
 }
+DATA = prune(DATA);
 if (DATA && usable(DATA)) { lastCheck = Date.now(); start(); if (DATA.failed) refreshFailed(); }
 else if (!DATA_URL) { DATA = null; lastCheck = Date.now(); refreshFailed(); }   // the script couldn't read the sheet: the loading card says so
 else {
