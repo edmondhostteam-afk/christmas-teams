@@ -99,6 +99,10 @@ footer .hbtn span{font-size:13px;color:var(--muted);overflow-wrap:anywhere}
 .spot dt{color:var(--muted)}
 .spot dd{margin:0;font-weight:600;overflow-wrap:anywhere}
 .pickme{display:block;width:100%;text-align:left;margin-top:8px}
+/* Before You Serve: one training button per team, under the name card on a personal page. */
+.train .kick{display:block;font-size:12px;font-weight:700;letter-spacing:.05em;text-transform:uppercase;color:var(--muted)}
+.train p{margin:2px 0 4px;font-size:15px}
+.train .btn{display:flex;justify-content:space-between;width:100%;margin-top:8px;text-align:left}
 .hitme{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:0 0 6px}
 .hide{display:none}
 /* Until the teams arrive: a loading card instead of an empty page (no filters, search or bottom card yet). */
@@ -412,6 +416,23 @@ function spotCard(x) {
     + '<div class="acts">' + calLink([x], "Add to Calendar") + '<button type="button" class="btn" data-svc="' + esc(x.s.key) + '" data-team="' + esc(x.t.name) + '">See the Team ›</button></div></section>';
 }
 
+// Before You Serve: a training page per team on the Teams site (GitHub Pages; the Apps Script copy links there too).
+// Built by training/build-training.js. Hospitality Prep lines get the Hospitality page.
+var TRAIN_BASE = "https://edmondhostteam-afk.github.io/christmas-teams/";
+var TRAIN = { "Parking": ["parking", "Parking"], "Greeter": ["greeter", "Greeter"], "Usher": ["usher", "Usher"], "Hospitality": ["hospitality", "Hospitality"],
+  "Prep": ["prep", "Prep"], "Coach": ["coach", "Coach"], "Candle Coordinators": ["candle", "Candle Coordinator"],
+  "Team Hospitality Coordinator": ["thc", "Team Hospitality Coordinator"], "Teardown & Reset": ["teardown", "Teardown & Reset"] };
+function trainCard(spots, name) {
+  var teams = [];
+  spots.forEach(function (x) { var t = /^hospitality prep/i.test(x.l.label || "") ? "Hospitality" : x.t.name; if (TRAIN[t] && teams.indexOf(t) < 0) teams.push(t); });
+  if (!teams.length) return "";
+  teams.sort(function (a, b) { return TEAM_ORDER.indexOf(a) - TEAM_ORDER.indexOf(b); });
+  var q = "?me=" + encodeURIComponent(name).replace(/%20/g, "+");
+  return '<section class="card train"><span class="kick">Before You Serve</span><p>' + (teams.length > 1 ? "Read each team’s training" : "Read your team’s training") + " before your first service.</p>"
+    + teams.map(function (t) { return '<a class="btn" href="' + TRAIN_BASE + "training-" + TRAIN[t][0] + ".html" + q + '">' + esc(TRAIN[t][1]) + ' Training <span aria-hidden="true">›</span></a>'; }).join("")
+    + "</section>";
+}
+
 // Back to the usual page. The phone keeps the name, so Saved schedules there brings them back.
 var BACK = '<button type="button" class="back" id="notme">‹ See Everyone’s Spots</button>';
 // Close matches someone said were also them ("Is this you too?"), shown with the exact person's spots.
@@ -443,6 +464,7 @@ function renderMe() {
     + '<p class="meta">' + n + (n === 1 ? " spot" : " spots") + " this Christmas. Thank you for serving!</p>"
     + '<div class="acts">' + (n > 1 ? calLink(spots, "Add All to Calendar", "red") : "") + '<button type="button" class="btn" id="share">Share My Schedule</button></div>'
     + "</section>"
+    + trainCard(spots, p.name)
     + spots.map(spotCard).join("")
     + (others.length ? '<section class="card also"><p class="meta" style="margin:0">Also on the sheets: ' + esc(others.map(function (c) { return c.name + " (" + c.spots.length + (c.spots.length === 1 ? " spot" : " spots") + ")"; }).join(", "))
       + ". Is this you too?</p>" + others.map(function (c) { return '<button type="button" class="btn pickme" data-also="' + esc(c.name) + '">Yes, Add ' + esc(c.name) + "’s Spots</button>"; }).join("") + "</section>" : "");
