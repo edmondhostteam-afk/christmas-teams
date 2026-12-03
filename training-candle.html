@@ -41,6 +41,20 @@ main{padding:4px var(--gut) 0}
 .doc .shift b{color:var(--red);font-size:17px}
 .doc a{color:var(--red);font-weight:600}
 figure{margin:10px 0}
+/* Order of Service timeline: time, a rail with a dot per step, then the step and whether you're serving. */
+.doc ol.oos{list-style:none;margin:10px 0 4px;padding:0}
+.doc ol.oos li{position:relative;display:grid;grid-template-columns:42px 1fr;gap:0 22px;margin:0;min-height:calc(52px + var(--m) * 1.6px)}
+.doc ol.oos li.end{min-height:0}
+.oos li::before{content:"";position:absolute;left:53px;top:12px;bottom:-4px;width:4px;margin-left:-2px;border-radius:2px;background:var(--red)}
+.oos li.l::before{background:var(--gold)}
+.oos li.end::before{display:none}
+.oos li::after{content:"";position:absolute;left:53px;top:5px;width:16px;height:16px;margin-left:-8px;border-radius:50%;background:var(--red);box-shadow:0 0 0 3px var(--card)}
+.oos li.l::after{background:var(--gold)}
+.oos time{font-weight:700;color:var(--maroon);font-variant-numeric:tabular-nums;text-align:right;line-height:26px}
+.oos b{display:block;font-size:17px;line-height:26px}
+.oos .tag{display:inline-block;margin:2px 0 0;padding:3px 9px;border-radius:8px;font-size:13px;font-weight:700;line-height:1.4;background:#f9e3e0;color:var(--red)}
+.oos li.l .tag{background:#f6ecd2;color:var(--maroon);box-shadow:inset 0 0 0 1px var(--gold)}
+.oos small{display:block;margin-top:4px;font-size:14px;line-height:1.35;color:var(--muted)}
 figure img{display:block;width:100%;height:auto;border-radius:10px;border:1px solid var(--line);background:#fff}
 figure.small img{width:auto;max-width:60%}
 dl.where{margin:0}
@@ -58,6 +72,7 @@ footer .help a{color:#fff;font-weight:600;overflow-wrap:anywhere}
   .card{box-shadow:none;border:1px solid var(--line);break-inside:auto}
   .doc h3,.doc h4{break-after:avoid}
   figure{break-inside:avoid}
+  .oos{break-inside:avoid;-webkit-print-color-adjust:exact;print-color-adjust:exact}
   figure img{max-width:70%}
 }</style>
 </head>
