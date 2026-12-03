@@ -63,6 +63,7 @@ li:first-child{border-top:0}
 .lab .t{display:inline-block;margin-left:4px;font-size:12px;color:var(--red);font-weight:600;white-space:nowrap}
 .who{flex:0 1 auto;text-align:right;font-weight:600;font-size:15px;overflow-wrap:anywhere}
 .who.open{color:var(--open);font-weight:500}
+.who.stu{color:var(--ink);background:var(--cream-2);border:1px solid var(--line);border-radius:999px;padding:2px 10px;font-size:13px;font-weight:600}
 .hit{display:block;padding:10px 0;border-top:1px solid var(--line)}
 .hit:first-child{border-top:0}
 .hit b{display:block}
@@ -220,11 +221,11 @@ function bar(f, n) { var p = n ? Math.round(100 * Math.min(f, n) / n) : 0; retur
 // Each label once, in sheet order: the names on it, then how many are still open.
 function teamLines(t) {
   var order = [], by = {};
-  t.lines.forEach(function (l) { if (!by[l.label]) { by[l.label] = { label: l.label, leader: l.leader, arrive: l.arrive, names: [], open: 0 }; order.push(l.label); } if (l.name) by[l.label].names.push(l.name); else by[l.label].open++; });
+  t.lines.forEach(function (l) { if (!by[l.label]) { by[l.label] = { label: l.label, leader: l.leader, arrive: l.arrive, names: [], open: 0 }; order.push(l.label); } if (l.name) by[l.label].names.push(l); else by[l.label].open++; });
   var out = [];
   order.forEach(function (k) {
     var g = by[k], lab = (g.leader ? '<span class="star">★</span> ' : "") + esc(g.label) + (g.arrive ? '<span class="t">Arrive ' + esc(g.arrive) + "</span>" : "");
-    g.names.forEach(function (n) { out.push('<li><span class="lab">' + lab + '</span><span class="who">' + esc(n) + "</span></li>"); });
+    g.names.forEach(function (n) { out.push('<li><span class="lab">' + lab + '</span><span class="who' + (n.hid ? " stu" : "") + '">' + esc(n.name) + "</span></li>"); });
     if (g.open) out.push('<li><span class="lab">' + lab + '</span><span class="who open">' + (g.open === 1 ? "Open" : g.open + " open") + "</span></li>");
   });
   return out.join("");
@@ -288,7 +289,7 @@ function renderSearch(q) {
   var w = norm(q).split(" ").filter(Boolean), hits = [];
   if (!w.length) return '<section class="card"><p class="empty">Type a name to search.</p></section>';
   DATA.services.forEach(function (s) { s.teams.forEach(function (t) { t.lines.forEach(function (l) {
-    if (l.name === "Filled") return;   // a hidden phone or email, not a person
+    if (l.hid || l.name === "Filled") return;   // a student label, or a hidden phone or email: not a person
     if (fits(l.name)) hits.push({ s: s, t: t, l: l });
   }); }); });
   function fits(name) { var n = norm(name); return !!n && w.every(function (x) { return n.split(" ").some(function (p) { return p.indexOf(x) === 0; }); }); }
@@ -340,7 +341,7 @@ function persons(cell) {
 function findMe(wanted) {
   var key = compact(wanted), exact = null, by = {}, order = [], i = 0;
   DATA.services.forEach(function (s) { s.teams.forEach(function (t) { t.lines.forEach(function (l) {
-    i++; if (!l.name || l.name === "Filled") return;
+    i++; if (!l.name || l.hid || l.name === "Filled") return;
     var done = {};
     persons(l.name).forEach(function (p) {
       var k = compact(p); if (done[k]) return; done[k] = 1;
@@ -352,7 +353,7 @@ function findMe(wanted) {
   return { exact: exact, close: order.map(function (k) { return by[k]; }) };
 }
 function arriveFor(x) { return x.l.arrive ? { when: x.l.arrive, what: "Arrive" } : { when: x.s.huddle, what: "Team huddle" }; }
-function leadersFor(x) { return x.t.lines.filter(function (l) { return l.leader && l.name && l !== x.l; }).map(function (l) { return l.name; }); }
+function leadersFor(x) { return x.t.lines.filter(function (l) { return l.leader && l.name && !l.hid && l !== x.l; }).map(function (l) { return l.name; }); }
 
 // A calendar file for the phone to add. Times are Central (UTC-6 in December).
 function icsStamp(date, time) {
