@@ -99,7 +99,8 @@ footer .hbtn span{font-size:13px;color:var(--muted);overflow-wrap:anywhere}
 .spot dt{color:var(--muted)}
 .spot dd{margin:0;font-weight:600;overflow-wrap:anywhere}
 .pickme{display:block;width:100%;text-align:left;margin-top:8px}
-/* Before You Serve: one training button per team, under the name card on a personal page. */
+/* Before You Serve: one training button per team, inside the name card on a personal page, under a thin line. */
+.train{border-top:1px solid var(--line);margin-top:14px;padding-top:12px}
 .train .kick{display:block;font-size:12px;font-weight:700;letter-spacing:.05em;text-transform:uppercase;color:var(--muted)}
 .train p{margin:2px 0 4px;font-size:15px}
 .train .btn{display:flex;justify-content:space-between;width:100%;margin-top:8px;text-align:left}
@@ -416,7 +417,7 @@ function spotCard(x) {
     + '<div class="acts">' + calLink([x], "Add to Calendar") + '<button type="button" class="btn" data-svc="' + esc(x.s.key) + '" data-team="' + esc(x.t.name) + '">See the Team ›</button></div></section>';
 }
 
-// Before You Serve: a training page per team on the Teams site (GitHub Pages; the Apps Script copy links there too).
+// Before You Serve: a training page per team on the Teams site, listed inside the name card (GitHub Pages; the Apps Script copy links there too).
 // Built by training/build-training.js. Hospitality Prep lines get the Hospitality page.
 var TRAIN_BASE = "https://edmondhostteam-afk.github.io/christmas-teams/";
 var TRAIN = { "Parking": ["parking", "Parking"], "Greeter": ["greeter", "Greeter"], "Usher": ["usher", "Usher"], "Hospitality": ["hospitality", "Hospitality"],
@@ -428,9 +429,9 @@ function trainCard(spots, name) {
   if (!teams.length) return "";
   teams.sort(function (a, b) { return TEAM_ORDER.indexOf(a) - TEAM_ORDER.indexOf(b); });
   var q = "?me=" + encodeURIComponent(name).replace(/%20/g, "+");
-  return '<section class="card train"><span class="kick">Before You Serve</span><p>' + (teams.length > 1 ? "Read each team’s training" : "Read your team’s training") + " before your first service.</p>"
+  return '<div class="train"><span class="kick">Before You Serve</span><p>' + (teams.length > 1 ? "Read each team’s training" : "Read your team’s training") + " before your first service.</p>"
     + teams.map(function (t) { return '<a class="btn" href="' + TRAIN_BASE + "training-" + TRAIN[t][0] + ".html" + q + '">' + esc(TRAIN[t][1]) + ' Training <span aria-hidden="true">›</span></a>'; }).join("")
-    + "</section>";
+    + "</div>";
 }
 
 // Back to the usual page. The phone keeps the name, so Saved schedules there brings them back.
@@ -459,12 +460,12 @@ function renderMe() {
   var others = found.close.filter(function (c) { if (mine.indexOf(compact(c.name)) < 0) return true; added.push(c); spots = spots.concat(c.spots); return false; });
   spots.sort(function (a, b) { return a.i - b.i; });
   var n = spots.length;
-  return '<section class="card me">' + BACK + '<span class="kick">Your spots</span><h2>' + esc(p.name) + "</h2>"
+  return '<section class="card me">' + BACK + "<h2>" + esc(p.name) + "</h2>"
     + (added.length ? '<p class="meta" style="margin-top:2px">Also on the sheets as ' + esc(added.map(function (c) { return c.name; }).join(", ")) + "</p>" : "")
     + '<p class="meta">' + n + (n === 1 ? " spot" : " spots") + " this Christmas. Thank you for serving!</p>"
     + '<div class="acts">' + (n > 1 ? calLink(spots, "Add All to Calendar", "red") : "") + '<button type="button" class="btn" id="share">Share My Schedule</button></div>'
-    + "</section>"
     + trainCard(spots, p.name)
+    + "</section>"
     + spots.map(spotCard).join("")
     + (others.length ? '<section class="card also"><p class="meta" style="margin:0">Also on the sheets: ' + esc(others.map(function (c) { return c.name + " (" + c.spots.length + (c.spots.length === 1 ? " spot" : " spots") + ")"; }).join(", "))
       + ". Is this you too?</p>" + others.map(function (c) { return '<button type="button" class="btn pickme" data-also="' + esc(c.name) + '">Yes, Add ' + esc(c.name) + "’s Spots</button>"; }).join("") + "</section>" : "");
