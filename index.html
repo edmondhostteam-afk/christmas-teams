@@ -63,7 +63,7 @@ li:first-child{border-top:0}
 .lab .t{display:inline-block;margin-left:4px;font-size:12px;color:var(--red);font-weight:600;white-space:nowrap}
 .who{flex:0 1 auto;text-align:right;font-weight:600;font-size:15px;overflow-wrap:anywhere}
 .who.open{color:var(--open);font-weight:500}
-.who.stu{color:var(--ink);background:var(--cream-2);border:1px solid var(--line);border-radius:999px;padding:2px 10px;font-size:13px;font-weight:600}
+.spill{display:inline-block;color:var(--ink);background:var(--cream-2);border:1px solid var(--line);border-radius:999px;padding:1px 9px;font-size:12px;font-weight:600;white-space:nowrap;vertical-align:1px}
 .hit{display:block;padding:10px 0;border-top:1px solid var(--line)}
 .hit:first-child{border-top:0}
 .hit b{display:block}
@@ -218,6 +218,11 @@ function setFilters(open) {
 
 function bar(f, n) { var p = n ? Math.round(100 * Math.min(f, n) / n) : 0; return '<div class="bar' + (n && f >= n ? " full" : "") + '"><span style="width:' + p + '%"></span></div>'; }
 
+// A student: first name and a pill (stu). Data from before Dec 3's first-name change has the label as the name.
+function whoHTML(n) {
+  if (n.hid && !n.stu) return '<span class="spill">' + esc(n.name) + "</span>";
+  return esc(n.name) + (n.stu ? ' <span class="spill">' + esc(n.stu) + "</span>" : "");
+}
 // Each label once, in sheet order: the names on it, then how many are still open.
 function teamLines(t) {
   var order = [], by = {};
@@ -225,7 +230,7 @@ function teamLines(t) {
   var out = [];
   order.forEach(function (k) {
     var g = by[k], lab = (g.leader ? '<span class="star">★</span> ' : "") + esc(g.label) + (g.arrive ? '<span class="t">Arrive ' + esc(g.arrive) + "</span>" : "");
-    g.names.forEach(function (n) { out.push('<li><span class="lab">' + lab + '</span><span class="who' + (n.hid ? " stu" : "") + '">' + esc(n.name) + "</span></li>"); });
+    g.names.forEach(function (n) { out.push('<li><span class="lab">' + lab + '</span><span class="who">' + whoHTML(n) + "</span></li>"); });
     if (g.open) out.push('<li><span class="lab">' + lab + '</span><span class="who open">' + (g.open === 1 ? "Open" : g.open + " open") + "</span></li>");
   });
   return out.join("");
