@@ -101,7 +101,7 @@ footer .hbtn span{font-size:13px;color:var(--muted);overflow-wrap:anywhere}
 .spot dt{color:var(--muted)}
 .spot dd{margin:0;font-weight:600;overflow-wrap:anywhere}
 .pickme{display:block;width:100%;text-align:left;margin-top:8px}
-/* Before You Serve: one training button per team, inside the name card on a personal page, under a thin line. */
+/* Before You Serve: one guide button per team, inside the name card on a personal page, under a thin line. */
 .train{border-top:1px solid var(--line);margin-top:14px;padding-top:12px}
 .train .kick{display:block;font-size:12px;font-weight:700;letter-spacing:.05em;text-transform:uppercase;color:var(--muted)}
 .train p{margin:2px 0 4px;font-size:15px}
@@ -431,8 +431,8 @@ function trainCard(spots, name) {
   if (!teams.length) return "";
   teams.sort(function (a, b) { return TEAM_ORDER.indexOf(a) - TEAM_ORDER.indexOf(b); });
   var q = "?me=" + encodeURIComponent(name).replace(/%20/g, "+");
-  return '<div class="train"><span class="kick">Before You Serve</span><p>' + (teams.length > 1 ? "Read each team’s training" : "Read your team’s training") + " before your first service.</p>"
-    + teams.map(function (t) { return '<a class="btn" href="' + TRAIN_BASE + "training-" + TRAIN[t][0] + ".html" + q + '">' + esc(TRAIN[t][1]) + ' Training <span aria-hidden="true">›</span></a>'; }).join("")
+  return '<div class="train"><span class="kick">Before You Serve</span><p>' + (teams.length > 1 ? "Read each team’s guide" : "Read your team’s guide") + " before your first service.</p>"
+    + teams.map(function (t) { return '<a class="btn" href="' + TRAIN_BASE + "training-" + TRAIN[t][0] + ".html" + q + '">' + esc(TRAIN[t][1]) + ' Guide <span aria-hidden="true">›</span></a>'; }).join("")
     + "</div>";
 }
 
