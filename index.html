@@ -38,6 +38,22 @@ header .status.warn{display:inline-block;padding:4px 10px;border-radius:8px;back
 .fbtn i{display:inline-block;font-style:normal;transition:transform .15s}
 .ftoggle[aria-expanded="true"]{margin-bottom:4px}
 .ftoggle[aria-expanded="true"] .fbtn i{transform:rotate(180deg)}
+/* One service (Dec 4): the Filter bar is the page's header. The service on one line, then the team huddle in a cream box. */
+.ftoggle.hd{position:relative;align-items:flex-start;padding:14px 14px 12px 16px;border-radius:16px;border-color:transparent;box-shadow:0 1px 2px rgba(58,20,20,.06)}
+.ftoggle.hd .fsum small{display:none}
+.ftoggle.hd .fsum b{font-size:21px;line-height:1.25;padding-right:64px}
+.ftoggle.hd .fbtn{position:absolute;top:16px;right:14px;font-size:15px}
+.ftoggle.hd .fsum .hud{display:flex;align-items:baseline;justify-content:space-between;gap:10px;margin:10px -64px 2px 0;padding:10px 12px;border-radius:10px;background:#f6ecd2;font-size:15px;font-weight:400;color:var(--ink)}
+.ftoggle.hd .fsum .hud b{padding:0;font-size:20px;font-weight:700;color:var(--red);white-space:nowrap}
+/* Coach view: one row per team with how many volunteers it has; a tap opens that team's page. */
+.card.rows{padding-top:4px;padding-bottom:4px}
+.srow{display:flex;align-items:center;gap:10px;width:100%;min-height:48px;padding:6px 0;border:0;border-top:1px solid var(--line);background:none;font:inherit;color:inherit;text-align:left;cursor:pointer}
+.srow:first-child{border-top:0}
+.srow b{flex:1 1 auto;font-size:16px}
+.srow .ct{flex:0 0 auto;font-size:17px;font-weight:700;font-variant-numeric:tabular-nums}
+.srow .chev{color:var(--red);font-weight:700}
+.team h3 + ul{margin-top:6px}   /* a team page has no bar under the name */
+.back.up{margin:-1px 0 1px}   /* the same gap above and below "‹ All Teams" */
 .chips.tchips{padding-top:0}
 .tchips .chip{min-height:44px;padding:9px 14px;border-radius:999px}
 .chip.all{font-weight:600}
@@ -64,7 +80,8 @@ li:first-child{border-top:0}
 .lab .star{color:var(--gold)}
 .lab .t{display:inline-block;margin-left:4px;font-size:12px;color:var(--red);font-weight:600;white-space:nowrap}
 .who{flex:0 1 auto;text-align:right;font-weight:600;font-size:15px;overflow-wrap:anywhere}
-.who.open{color:var(--open);font-weight:500}
+.who.open{color:#7a4a00;font-weight:600}
+.who.open::before{content:"";display:inline-block;width:8px;height:8px;border-radius:50%;background:#e0a100;margin-right:6px;vertical-align:1px}
 .spill{display:inline-block;color:var(--ink);background:var(--cream-2);border:1px solid var(--line);border-radius:999px;padding:1px 9px;font-size:12px;font-weight:600;white-space:nowrap;vertical-align:1px}
 .hit{display:block;padding:10px 0;border-top:1px solid var(--line)}
 .hit:first-child{border-top:0}
@@ -154,7 +171,7 @@ var me = "";        // the name whose spots are showing, or "" for the usual pag
 var fromMe = "";    // set when a team was opened from someone's spots, so the page offers a way back
 var cur = null;     // a service key, or "ALL" for every service time
 var team = "";      // a team name, or "" for every team
-var TEAM_ORDER = ["Parking", "Greeter", "Usher", "Hospitality", "Prep", "Coach", "Candle Coordinators", "Team Hospitality Coordinator", "Teardown & Reset"];
+var TEAM_ORDER = ["Coach", "Parking", "Greeter", "Usher", "Hospitality", "Prep", "Candle Coordinators", "Team Hospitality Coordinator", "Teardown & Reset"];   // Coach first (Dec 4); the coach rows use this order at every service
 
 function esc(s) { return String(s == null ? "" : s).replace(/[&<>"']/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]; }); }
 // O'Brien and O’Brien read as obrien (the apostrophe goes, it doesn't split the name).
@@ -208,8 +225,12 @@ function renderChips() {
     + allTeams().map(function (n) { return '<button class="chip" type="button" data-t="' + esc(n) + '" aria-pressed="' + (n === team) + '">' + esc(n) + "</button>"; }).join("");
   Array.prototype.forEach.call(document.querySelectorAll("#chips .chip"), function (b) { b.addEventListener("click", function () { pick(b.getAttribute("data-k"), null); }); });
   Array.prototype.forEach.call(document.querySelectorAll("#tchips .chip"), function (b) { b.addEventListener("click", function () { pick(null, b.getAttribute("data-t")); }); });
-  var s = DATA.services.filter(function (x) { return x.key === cur; })[0];
-  document.getElementById("fsum").textContent = (cur === "ALL" ? "All Times" : s ? svcName(s) : "") + " · " + (team || "All Teams");
+  var s = DATA.services.filter(function (x) { return x.key === cur; })[0], hd = cur !== "ALL" && !!s;
+  // One service: the bar is the header (no Peak pill, so Christmas Eve fits on one line). All Times: it says what's showing.
+  document.getElementById("ftoggle").classList.toggle("hd", hd);
+  document.getElementById("fsum").innerHTML = hd
+    ? esc(s.day === "Christmas Eve" ? "Christmas Eve, " + s.time : svcName(s)) + '<span class="hud"><span>Team huddle</span><b>' + esc(s.huddle) + "</b></span>"
+    : esc((cur === "ALL" ? "All Times" : "") + " · " + (team || "All Teams"));
   if (filtersOpen) centerChips();
 }
 // The filters fold into one bar that says what's showing; tap it to pick a time or team, and tap again to fold it.
@@ -252,9 +273,9 @@ function teamSub(t, s) {
   var a = t.lines.length && t.lines[0].arrive && t.lines.every(function (l) { return l.arrive === t.lines[0].arrive; }) ? t.lines[0].arrive : "";
   return (a ? "Arrive " + a : "Team huddle at " + s.huddle) + (s.peak ? ". Peak service" : "") + ".";
 }
-function teamCard(t, title, sub) {
+function teamCard(t, title, sub, noBar) {
   return '<section class="card team"><h3>' + esc(title) + '<span class="n">' + t.filled + " of " + t.total + "</span></h3>" + (sub ? '<p class="meta" style="margin:2px 0 0">' + esc(sub) + "</p>" : "")
-    + bar(t.filled, t.total) + "<ul>" + teamLines(t) + "</ul></section>";
+    + (noBar ? "" : bar(t.filled, t.total)) + "<ul>" + teamLines(t) + "</ul></section>";
 }
 
 // One team at one service, or one team at every service.
@@ -266,7 +287,11 @@ function renderTeam() {
     var s = svcs[0]; if (!s) return "";
     if (unread(s)) return unreadCard(s);
     if (!found.length) return '<section class="card"><p class="empty">There’s no ' + esc(team) + " team on the " + esc(svcName(s)) + " sheet.</p></section>";
-    return teamCard(found[0].t, team, teamSub(found[0].t, s));   // the Showing bar names the service
+    // The header names the service and the huddle, so the card only says when the whole team arrives at its own time.
+    // "‹ All Teams" goes up to the coach rows (not on a team opened from someone's spots: that page has its own way back).
+    var sub = teamSub(found[0].t, s);
+    return (fromMe ? "" : '<button type="button" class="back up" id="allteams">‹ All Teams</button>')
+      + teamCard(found[0].t, team, /^Arrive/.test(sub) ? sub.replace(". Peak service", "") : "", true);
   }
   if (!found.length) return svcs.filter(unread).map(unreadCard).join("") + '<section class="card"><p class="empty">No ' + esc(team) + " team on the sheets yet.</p></section>";
   // No summary card: the Showing bar already says "All Times · <team>".
@@ -287,14 +312,13 @@ function renderService() {
   if (team) return renderTeam();
   if (cur === "ALL") return renderAll();
   var s = DATA.services.filter(function (x) { return x.key === cur; })[0]; if (!s) return "";
-  var f = 0, n = 0; s.teams.forEach(function (t) { f += t.filled; n += t.total; });
-  var head = '<section class="card svc"><h2>' + esc(s.day === "Christmas Eve" ? "Christmas Eve, Dec 24" : s.day) + ", " + esc(s.time) + (s.peak ? '<span class="pill peak">Peak</span>' : "") + "</h2>"
-    + '<p class="meta">Team huddle at ' + esc(s.huddle) + "</p>"
-    + '<p class="big"><b>' + f + " of " + n + "</b> spots filled</p>" + bar(f, n) + "</section>";
   if (unread(s)) return unreadCard(s);
-  return head + s.teams.map(function (t) {
-    return '<section class="card team"><h3>' + esc(t.name) + '<span class="n">' + t.filled + " of " + t.total + "</span></h3>" + bar(t.filled, t.total) + "<ul>" + teamLines(t) + "</ul></section>";
-  }).join("");
+  // Coach view (Dec 4): the header names the service and huddle; below it, one row per team in TEAM_ORDER with how many
+  // volunteers it has. A tap opens that team's page (openTeam), the same view a role leader's link opens.
+  var order = allTeams();
+  return '<section class="card rows">' + s.teams.slice().sort(function (a, b) { return order.indexOf(a.name) - order.indexOf(b.name); }).map(function (t) {
+    return '<button type="button" class="srow" data-row="' + esc(t.name) + '" aria-label="' + esc(t.name + ", " + t.filled + (t.filled === 1 ? " volunteer" : " volunteers")) + '"><b>' + esc(t.name) + '</b><span class="ct">' + t.filled + '</span><span class="chev" aria-hidden="true">›</span></button>';
+  }).join("") + "</section>";
 }
 
 function renderSearch(q) {
@@ -495,9 +519,23 @@ function backToMe() { var n = fromMe; fromMe = ""; showMe(n); }
 document.getElementById("backme").addEventListener("click", function () {
   if (history.state && history.state.me) history.back(); else backToMe();
 });
+// Coach rows and team pages each have their own address (?s=TUE530, ?s=TUE530&t=greeter), so the phone's back swipe
+// moves between them. The current entry is set to what's showing first, in case a chip changed it without a new address.
+function svcAddress(t) { return "?s=" + encodeURIComponent(cur) + (t ? "&t=" + slug(t) : ""); }
+function openTeam(t) { setAddress(svcAddress("")); try { history.pushState({ rows: 1 }, "", location.pathname + svcAddress(t)); } catch (e) {} pick(null, t); }
+// "‹ All Teams": back to the rows if they came from there, else (a leader's link) a new step, so swiping back returns to the team.
+function allTeamsUp() {
+  if (history.state && history.state.rows) { history.back(); return; }
+  setAddress(svcAddress(team)); try { history.pushState({ up: 1 }, "", location.pathname + svcAddress("")); } catch (e) {} pick(null, "");
+}
 window.addEventListener("popstate", function (e) {
   if (fromMe) { backToMe(); return; }
-  if (e.state && e.state.me) { fromMe = ""; showMe(e.state.me); }
+  if (e.state && e.state.me) { fromMe = ""; showMe(e.state.me); return; }
+  if (me || !DATA || DATA.closed) return;
+  var u = new URLSearchParams(location.search), k = String(u.get("s") || "").toUpperCase().replace(/[^A-Z0-9]+/g, ""), t = String(u.get("t") || "").toLowerCase().replace(/[^a-z]+/g, "");
+  if (k === "ALL" || DATA.services.some(function (s) { return s.key === k; })) cur = k;
+  team = allTeams().filter(function (n) { return slug(n) === t; })[0] || "";
+  document.getElementById("q").value = ""; render(); window.scrollTo(0, 0);
 });
 function shareMe() {
   var found = findMe(me); if (!found.exact) return;
@@ -551,6 +589,8 @@ function render() {
   var fm = document.getElementById("findme"); if (fm) fm.addEventListener("click", function () { leaveMe(); var q = document.getElementById("q"); q.value = fm.getAttribute("data-q"); render(); window.scrollTo(0, 0); try { q.focus(); } catch (e) {} });
   Array.prototype.forEach.call(document.querySelectorAll("[data-unsave]"), function (b) { b.addEventListener("click", function () { unsave(b.getAttribute("data-unsave")); render(); }); });
   Array.prototype.forEach.call(document.querySelectorAll("[data-cal]"), function (b) { b.addEventListener("click", function () { openCal(+b.getAttribute("data-cal")); }); });
+  Array.prototype.forEach.call(document.querySelectorAll("[data-row]"), function (b) { b.addEventListener("click", function () { openTeam(b.getAttribute("data-row")); }); });
+  var up = document.getElementById("allteams"); if (up) up.addEventListener("click", allTeamsUp);
   if (!q) renderChips();
   setStatus();
 }
