@@ -423,8 +423,8 @@ function spotCard(x) {
 // Built by training/build-training.js. Hospitality Prep lines get the Hospitality page.
 var TRAIN_BASE = "https://edmondhostteam-afk.github.io/christmas-teams/";
 var TRAIN = { "Parking": ["parking", "Parking"], "Greeter": ["greeter", "Greeter"], "Usher": ["usher", "Usher"], "Hospitality": ["hospitality", "Hospitality"],
-  "Prep": ["prep", "Prep"], "Coach": ["coach", "Coach"], "Candle Coordinators": ["candle", "Candle Coordinator"],
-  "Team Hospitality Coordinator": ["thc", "Team Hospitality Coordinator"], "Teardown & Reset": ["teardown", "Teardown & Reset"] };
+  "Prep": ["prep", "Prep"], "Coach": ["coach", "Coach"], "Candle Coordinators": ["candle-coordinator", "Candle Coordinator"],
+  "Team Hospitality Coordinator": ["team-hospitality-coordinator", "Team Hospitality Coordinator"], "Teardown & Reset": ["teardown-and-reset", "Teardown & Reset"] };
 function trainCard(spots, name) {
   var teams = [];
   spots.forEach(function (x) { var t = /^hospitality prep/i.test(x.l.label || "") ? "Hospitality" : x.t.name; if (TRAIN[t] && teams.indexOf(t) < 0) teams.push(t); });
@@ -432,7 +432,7 @@ function trainCard(spots, name) {
   teams.sort(function (a, b) { return TEAM_ORDER.indexOf(a) - TEAM_ORDER.indexOf(b); });
   var q = "?me=" + encodeURIComponent(name).replace(/%20/g, "+");
   return '<div class="train"><span class="kick">Before You Serve</span><p>' + (teams.length > 1 ? "Read each team’s guide" : "Read your team’s guide") + " before your first service.</p>"
-    + teams.map(function (t) { return '<a class="btn" href="' + TRAIN_BASE + "training-" + TRAIN[t][0] + ".html" + q + '">' + esc(TRAIN[t][1]) + ' Guide <span aria-hidden="true">›</span></a>'; }).join("")
+    + teams.map(function (t) { return '<a class="btn" href="' + TRAIN_BASE + TRAIN[t][0] + "-guide.html" + q + '">' + esc(TRAIN[t][1]) + ' Guide <span aria-hidden="true">›</span></a>'; }).join("")
     + "</div>";
 }
 
