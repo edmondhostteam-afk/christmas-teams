@@ -506,7 +506,12 @@ function addAlso(n) {
 // The link for this person's spots, and the address bar while their spots show (so a reload or a saved bookmark keeps them).
 function meUrl(n) { return SHARE_BASE + "?me=" + encodeURIComponent(n).replace(/%20/g, "+"); }
 function setAddress(q) { try { history.replaceState(null, "", location.pathname + q); } catch (e) {} }
-function showMe(n) { me = n; document.getElementById("q").value = ""; setAddress("?me=" + encodeURIComponent(n).replace(/%20/g, "+")); render(); window.scrollTo(0, 0); }
+// Dec 4: opening someone's spots from a team or search (push) adds a step, so the back swipe returns to where they were.
+function showMe(n, push) {
+  var q = "?me=" + encodeURIComponent(n).replace(/%20/g, "+");
+  if (push && !me) { try { history.pushState(null, "", location.pathname + q); } catch (e) {} } else setAddress(q);
+  me = n; document.getElementById("q").value = ""; render(); window.scrollTo(0, 0);
+}
 function leaveMe() { me = ""; fromMe = ""; setAddress(""); }
 // See the team: open that team at that service, with a way back (the link at the top, or the phone's back gesture).
 function openTeamFromMe(k, t) {
@@ -531,7 +536,11 @@ function allTeamsUp() {
 window.addEventListener("popstate", function (e) {
   if (fromMe) { backToMe(); return; }
   if (e.state && e.state.me) { fromMe = ""; showMe(e.state.me); return; }
-  if (me || !DATA || DATA.closed) return;
+  if (!DATA || DATA.closed) return;
+  if (me) {   // Dec 4: back from someone's spots shows the view the address names (a hash change alone, like a calendar file, stays)
+    if (new URLSearchParams(location.search).get("me")) return;
+    me = ""; fromMe = "";
+  }
   var u = new URLSearchParams(location.search), k = String(u.get("s") || "").toUpperCase().replace(/[^A-Z0-9]+/g, ""), t = String(u.get("t") || "").toLowerCase().replace(/[^a-z]+/g, "");
   if (k === "ALL" || DATA.services.some(function (s) { return s.key === k; })) cur = k;
   team = allTeams().filter(function (n) { return slug(n) === t; })[0] || "";
@@ -581,7 +590,7 @@ function render() {
   document.getElementById("backbar").classList.toggle("hide", !!me || !fromMe);
   document.getElementById("main").innerHTML = q.length >= 2 ? renderSearch(q) : me ? renderMe() : rememberedCard() + renderService();
   Array.prototype.forEach.call(document.querySelectorAll("[data-open]"), function (b) { b.addEventListener("click", function () { pick(b.getAttribute("data-open"), null); }); });
-  Array.prototype.forEach.call(document.querySelectorAll("[data-me]"), function (b) { b.addEventListener("click", function () { showMe(b.getAttribute("data-me")); }); });
+  Array.prototype.forEach.call(document.querySelectorAll("[data-me]"), function (b) { b.addEventListener("click", function () { showMe(b.getAttribute("data-me"), true); }); });
   Array.prototype.forEach.call(document.querySelectorAll("[data-team]"), function (b) { b.addEventListener("click", function () { openTeamFromMe(b.getAttribute("data-svc"), b.getAttribute("data-team")); }); });
   var x = document.getElementById("notme"); if (x) x.addEventListener("click", function () { leaveMe(); render(); window.scrollTo(0, 0); });
   var sh = document.getElementById("share"); if (sh) sh.addEventListener("click", shareMe);
