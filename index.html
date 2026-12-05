@@ -141,17 +141,18 @@ body.closed #filters,body.closed .find,body.closed footer,body.closed #backbar{d
 .closedcard h2{margin:0;font-size:21px;line-height:1.25}
 /* Spot map (Dec 5): the team's map inside each spot card, with the spot circled. Closed until Show Map is tapped, card by
    card, so a page with many spots stays short (Daniel). Enlarge Map opens it full size to pan around, like the guides. */
-.smap{border-top:1px solid var(--line);margin-top:14px;padding-top:4px}
-.smhd{display:flex;align-items:center;justify-content:space-between;gap:8px}
-.smhd .kick{font-size:12px;font-weight:700;letter-spacing:.05em;text-transform:uppercase;color:var(--muted)}
-.smt{min-height:44px;padding:0 2px;border:0;background:none;color:var(--red);font:inherit;font-size:15px;font-weight:600;cursor:pointer}
-.smt .hd,.smap.open .smt .sh,.smap .pic{display:none}
-.smap.open .smt .hd{display:inline}
-.smap.open .pic{display:block}
+.smap{margin-top:8px}
+/* The spot is the last line, set larger, with Show Map beside it (Dec 5, Daniel: huddle, leaders, team, spot, map). */
+.spot dt.sp{align-self:center;padding-top:2px}
+.spot dd.sp{display:flex;align-items:center;justify-content:space-between;gap:8px;min-height:44px;font-size:19px;font-weight:700}
+.smt{flex:none;min-height:44px;padding:0 2px;border:0;background:none;color:var(--red);font:inherit;font-size:15px;font-weight:600;cursor:pointer}
+.smt .hd,.spot.mapon .smt .sh,.smap .pic{display:none}
+.spot.mapon .smt .hd{display:inline}
+.spot.mapon .smap .pic{display:block}
 .smap .pic{position:relative;height:0;overflow:hidden;border:1px solid var(--line);border-radius:12px;background:#fff;cursor:zoom-in}
 .smap .in{position:absolute}
 .smap .in img,#mapv .stage img{display:block;width:100%;height:auto}
-.ring{position:absolute;box-sizing:border-box;border:3px solid var(--red);border-radius:50%;box-shadow:0 0 0 2px #fff,0 0 0 6px rgba(169,23,13,.28);pointer-events:none}
+.ring{position:absolute;box-sizing:border-box;border:4px solid var(--red);border-radius:50%;box-shadow:0 0 0 2px #fff,0 0 0 6px rgba(169,23,13,.28);pointer-events:none}
 .enl{position:absolute;right:8px;bottom:8px;display:flex;align-items:center;gap:6px;min-height:36px;padding:0 12px;border:1px solid var(--line);border-radius:999px;background:rgba(255,255,255,.95);color:var(--red);font:inherit;font-size:14px;font-weight:600;cursor:pointer}
 #mapv{position:fixed;inset:0;z-index:9;display:none;overflow:auto;-webkit-overflow-scrolling:touch;background:#1c1210}
 #mapv.on{display:flex}
@@ -501,15 +502,14 @@ function spotMap(x) {
   }
   var alt = m.name + (p.at.length ? " with " + x.l.label + " circled" : " for the " + x.t.name + " team");
   MAPV.push({ m: m, at: p.at, alt: alt });
-  return '<div class="smap"><div class="smhd"><span class="kick">' + (p.at.length ? "Your Spot" : "Team Map") + '</span>'
-    + '<button type="button" class="smt" data-smt aria-expanded="false"><span class="hd">Hide Map</span><span class="sh">Show Map</span></button></div>'
-    + '<div class="pic" data-mapv="' + k + '" style="padding-top:' + (A * 100).toFixed(2) + '%">'
+  return '<div class="smap"><div class="pic" data-mapv="' + k + '" style="padding-top:' + (A * 100).toFixed(2) + '%">'
     + '<div class="in" style="left:' + (ox * 100).toFixed(2) + "%;top:" + (oy / A * 100).toFixed(2) + "%;width:" + (Z * 100).toFixed(2) + "%;height:" + (Z * r / A * 100).toFixed(2) + '%">'
     + '<img loading="lazy" src="' + MAP_BASE + m.f + '" alt="' + esc(alt) + '">' + ringsHtml(m, p.at) + "</div>"
     + '<button type="button" class="enl" data-mapv="' + k + '">Enlarge Map <svg width="16" height="16" viewBox="0 0 18 18" aria-hidden="true"><path d="M11 2.5h4.5V7M7 15.5H2.5V11M15.5 2.5 10.5 7.5M2.5 15.5l5-5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></button>'
     + "</div></div>";
 }
-function toggleMap(b) { var on = b.closest(".smap").classList.toggle("open"); b.setAttribute("aria-expanded", on ? "true" : "false"); }
+var MAP_BTN = '<button type="button" class="smt" data-smt aria-expanded="false"><span class="hd">Hide Map</span><span class="sh">Show Map</span></button>';
+function toggleMap(b) { var on = b.closest(".spot").classList.toggle("mapon"); b.setAttribute("aria-expanded", on ? "true" : "false"); }
 // Full size: the map at its own width (wider than the phone), scrolled so the circled spot is in the middle.
 function openMap(k) {
   var v = MAPV[k]; if (!v) return;
@@ -533,15 +533,16 @@ function openMap(k) {
 function closeMap() { var lb = document.getElementById("mapv"); if (lb) lb.classList.remove("on"); document.body.style.overflow = ""; }
 
 function spotCard(x) {
-  var a = arriveFor(x), leads = leadersFor(x);
+  var a = arriveFor(x), leads = leadersFor(x), map = spotMap(x);
   // The huddle (or check-in) time sits right under the day and time, in a highlight bar. No Peak pill here.
+  // Then leaders, team, and the spot last and larger, with Show Map beside it and the map under it (Dec 5, Daniel).
   return '<section class="card spot"><h3>' + esc(svcName(x.s)) + "</h3>"
     + '<p class="hud"><span>' + esc(a.what === "Arrive" ? "Arrive by" : "Team huddle") + "</span><b>" + esc(a.when) + "</b></p><dl>"
-    + "<dt>Team</dt><dd>" + esc(x.t.name) + "</dd>"
-    + "<dt>Spot</dt><dd>" + (x.l.leader ? '<span class="star" style="color:var(--gold)">★</span> ' : "") + esc(x.l.label) + "</dd>"
     + (leads.length ? "<dt>" + (leads.length > 1 ? "Leaders" : "Leader") + "</dt><dd>" + esc(leads.join(", ")) + "</dd>" : "")
+    + "<dt>Team</dt><dd>" + esc(x.t.name) + "</dd>"
+    + '<dt class="sp">Spot</dt><dd class="sp"><span>' + (x.l.leader ? '<span class="star" style="color:var(--gold)">★</span> ' : "") + esc(x.l.label) + "</span>" + (map ? MAP_BTN : "") + "</dd>"
     + "</dl>"   // how full the team is stays on See the Team
-    + spotMap(x)
+    + map
     + '<div class="acts">' + calLink([x], "Add to Calendar") + '<button type="button" class="btn" data-svc="' + esc(x.s.key) + '" data-team="' + esc(x.t.name) + '">See the Team ›</button></div></section>';
 }
 
