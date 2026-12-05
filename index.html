@@ -139,6 +139,24 @@ body.loading #filters,body.loading .find,body.loading footer{display:none}
 body.closed #filters,body.closed .find,body.closed footer,body.closed #backbar{display:none}
 .closedcard{margin-top:16px}
 .closedcard h2{margin:0;font-size:21px;line-height:1.25}
+/* Spot map (Dec 5): the team's map inside each spot card, with the spot circled. Closed until Show Map is tapped, card by
+   card, so a page with many spots stays short (Daniel). Enlarge Map opens it full size to pan around, like the guides. */
+.smap{border-top:1px solid var(--line);margin-top:14px;padding-top:4px}
+.smhd{display:flex;align-items:center;justify-content:space-between;gap:8px}
+.smhd .kick{font-size:12px;font-weight:700;letter-spacing:.05em;text-transform:uppercase;color:var(--muted)}
+.smt{min-height:44px;padding:0 2px;border:0;background:none;color:var(--red);font:inherit;font-size:15px;font-weight:600;cursor:pointer}
+.smt .hd,.smap.open .smt .sh,.smap .pic{display:none}
+.smap.open .smt .hd{display:inline}
+.smap.open .pic{display:block}
+.smap .pic{position:relative;height:0;overflow:hidden;border:1px solid var(--line);border-radius:12px;background:#fff;cursor:zoom-in}
+.smap .in{position:absolute}
+.smap .in img,#mapv .stage img{display:block;width:100%;height:auto}
+.ring{position:absolute;box-sizing:border-box;border:3px solid var(--red);border-radius:50%;box-shadow:0 0 0 2px #fff,0 0 0 6px rgba(169,23,13,.28);pointer-events:none}
+.enl{position:absolute;right:8px;bottom:8px;display:flex;align-items:center;gap:6px;min-height:36px;padding:0 12px;border:1px solid var(--line);border-radius:999px;background:rgba(255,255,255,.95);color:var(--red);font:inherit;font-size:14px;font-weight:600;cursor:pointer}
+#mapv{position:fixed;inset:0;z-index:9;display:none;overflow:auto;-webkit-overflow-scrolling:touch;background:#1c1210}
+#mapv.on{display:flex}
+#mapv .stage{position:relative;flex:none;margin:auto;background:#fff}
+#mapv .x{position:fixed;top:calc(10px + env(safe-area-inset-top,0px));right:10px;z-index:1;min-height:44px;padding:0 18px;border:0;border-radius:999px;background:var(--maroon);color:#fff;font:inherit;font-weight:600}
 </style>
 </head>
 <body class="loading">
@@ -431,6 +449,89 @@ var CAL = [];
 function calLink(spots, text, cls) { CAL.push(icsFor(spots)); return '<button type="button" class="btn' + (cls ? " " + cls : "") + '" data-cal="' + (CAL.length - 1) + '">' + esc(text) + "</button>"; }
 function openCal(k) { try { location.href = URL.createObjectURL(new Blob([CAL[k]], { type: "text/calendar" })); } catch (e) {} }
 
+// Spot maps (Dec 5). Each team's map, hosted with the guides on GitHub Pages, and where each spot is on it, in the map
+// picture's own pixels: [x, y, rx, ry] is an oval around the spot (a spot can have more than one). A spot missing from
+// SPOT_AT still shows its team's map, with nothing circled (Flexible, Leader). A spot set to null shows no map at all.
+var MAP_BASE = "https://edmondhostteam-afk.github.io/christmas-teams/maps/";
+var MAPS = {
+  usher: { f: "usher-sections.jpg", w: 948, h: 511, name: "Auditorium map" },
+  greeter: { f: "greeter-plan.jpg", w: 716, h: 1161, name: "Lobby map" },
+  parking: { f: "parking-plan.jpg", w: 896, h: 1187, name: "Parking map" },
+  candle: { f: "candle-stations.png", w: 1000, h: 1232, name: "Candle station map" }
+};
+var TEAM_MAP = { "Usher": "usher", "Greeter": "greeter", "Parking": "parking", "Candle Coordinators": "candle" };
+var U = function (x, y) { return [x, y, 36, 36]; };
+var SPOT_AT = {
+  "Usher": {
+    "Section A": [U(333, 138)], "Section B": [U(463, 153)], "Section C": [U(623, 140)], "Section D": [U(168, 232)], "Section E": [U(240, 354)],
+    "Section F": [U(345, 333)], "Section G": [U(466, 333)], "Section H": [U(592, 333)], "Section I": [U(708, 354)], "Section J": [U(773, 232)],
+    "Sections D & E": [U(168, 232), U(240, 354)], "Sections F & G": [U(345, 333), U(466, 333)], "Sections H & I": [U(592, 333), U(708, 354)],
+    "Welcome Area 1": [U(265, 250)], "Welcome Area 2": [U(688, 250)], "Welcome Area 3": [U(255, 428)], "Welcome Area 4": [U(690, 428)],
+    "Welcome Areas 1 & 2": [U(265, 250), U(688, 250)], "Welcome Areas 3 & 4": [U(255, 428), U(690, 428)],
+    "Learning Center Usher": null, "Usher Leader, Learning Center": null
+  },
+  "Greeter": {
+    "LifeKids Entrance": [[455, 130, 175, 125]], "Center Entrance": [[175, 405, 140, 150]], "Lobby Stairs": [[165, 912, 150, 150]],
+    "Lower Auditorium - North": [[480, 388, 110, 85]], "Upper Auditorium - North": [[500, 555, 130, 85]],
+    "Upper Auditorium - South": [[500, 780, 130, 85]], "Lower Auditorium - South": [[485, 940, 110, 80]]
+  }
+};
+function spotPlace(x) {
+  var t = TEAM_MAP[x.t.name], at = (SPOT_AT[x.t.name] || {})[x.l.label];
+  if (!t || at === null) return null;
+  return { k: t, m: MAPS[t], at: at || [] };
+}
+function ringsHtml(m, at) {
+  return at.map(function (r) {
+    return '<span class="ring" style="left:' + ((r[0] - r[2]) / m.w * 100).toFixed(2) + "%;top:" + ((r[1] - r[3]) / m.h * 100).toFixed(2) + "%;width:"
+      + (2 * r[2] / m.w * 100).toFixed(2) + "%;height:" + (2 * r[3] / m.h * 100).toFixed(2) + '%"></span>';
+  }).join("");
+}
+var MAPV = [];
+function spotMap(x) {
+  var p = spotPlace(x); if (!p) return "";
+  var m = p.m, r = m.h / m.w, A, Z, ox, oy, k = MAPV.length;
+  // A wide map shows whole. A tall one shows a window around the spot, or the whole map, smaller, when nothing is circled.
+  if (r <= 0.75) { A = r; Z = 1; ox = 0; oy = 0; }
+  else if (!p.at.length) { A = Math.min(r, 1); Z = A / r; ox = (1 - Z) / 2; oy = 0; }
+  else {
+    A = 0.62; Z = 1;
+    var cx = 0, cy = 0; p.at.forEach(function (q) { cx += q[0] / m.w; cy += q[1] / m.h; }); cx /= p.at.length; cy /= p.at.length;
+    ox = Math.min(0, Math.max(1 - Z, 0.5 - Z * cx)); oy = Math.min(0, Math.max(A - Z * r, A / 2 - Z * r * cy));
+  }
+  var alt = m.name + (p.at.length ? " with " + x.l.label + " circled" : " for the " + x.t.name + " team");
+  MAPV.push({ m: m, at: p.at, alt: alt });
+  return '<div class="smap"><div class="smhd"><span class="kick">' + (p.at.length ? "Your Spot" : "Team Map") + '</span>'
+    + '<button type="button" class="smt" data-smt aria-expanded="false"><span class="hd">Hide Map</span><span class="sh">Show Map</span></button></div>'
+    + '<div class="pic" data-mapv="' + k + '" style="padding-top:' + (A * 100).toFixed(2) + '%">'
+    + '<div class="in" style="left:' + (ox * 100).toFixed(2) + "%;top:" + (oy / A * 100).toFixed(2) + "%;width:" + (Z * 100).toFixed(2) + "%;height:" + (Z * r / A * 100).toFixed(2) + '%">'
+    + '<img loading="lazy" src="' + MAP_BASE + m.f + '" alt="' + esc(alt) + '">' + ringsHtml(m, p.at) + "</div>"
+    + '<button type="button" class="enl" data-mapv="' + k + '">Enlarge Map <svg width="16" height="16" viewBox="0 0 18 18" aria-hidden="true"><path d="M11 2.5h4.5V7M7 15.5H2.5V11M15.5 2.5 10.5 7.5M2.5 15.5l5-5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></button>'
+    + "</div></div>";
+}
+function toggleMap(b) { var on = b.closest(".smap").classList.toggle("open"); b.setAttribute("aria-expanded", on ? "true" : "false"); }
+// Full size: the map at its own width (wider than the phone), scrolled so the circled spot is in the middle.
+function openMap(k) {
+  var v = MAPV[k]; if (!v) return;
+  var lb = document.getElementById("mapv");
+  if (!lb) {
+    lb = document.createElement("div"); lb.id = "mapv"; lb.setAttribute("role", "dialog"); lb.setAttribute("aria-modal", "true"); lb.setAttribute("aria-label", "Map");
+    lb.innerHTML = '<button type="button" class="x">Close</button><div class="stage"></div>';
+    document.body.appendChild(lb);
+    lb.querySelector(".x").addEventListener("click", closeMap);
+    document.addEventListener("keydown", function (e) { if (e.key === "Escape") closeMap(); });
+  }
+  var st = lb.querySelector(".stage"), m = v.m;
+  st.style.width = "max(100%, " + m.w + "px)";
+  st.innerHTML = '<img src="' + MAP_BASE + m.f + '" alt="' + esc(v.alt) + '">' + ringsHtml(m, v.at);
+  lb.classList.add("on"); document.body.style.overflow = "hidden";
+  var W = st.offsetWidth, H = W * m.h / m.w, cx = 0.5, cy = 0.5;
+  if (v.at.length) { cx = 0; cy = 0; v.at.forEach(function (q) { cx += q[0] / m.w; cy += q[1] / m.h; }); cx /= v.at.length; cy /= v.at.length; }
+  lb.scrollLeft = Math.max(0, cx * W - lb.clientWidth / 2); lb.scrollTop = Math.max(0, cy * H - lb.clientHeight / 2);
+  lb.querySelector(".x").focus();
+}
+function closeMap() { var lb = document.getElementById("mapv"); if (lb) lb.classList.remove("on"); document.body.style.overflow = ""; }
+
 function spotCard(x) {
   var a = arriveFor(x), leads = leadersFor(x);
   // The huddle (or check-in) time sits right under the day and time, in a highlight bar. No Peak pill here.
@@ -440,6 +541,7 @@ function spotCard(x) {
     + "<dt>Spot</dt><dd>" + (x.l.leader ? '<span class="star" style="color:var(--gold)">★</span> ' : "") + esc(x.l.label) + "</dd>"
     + (leads.length ? "<dt>" + (leads.length > 1 ? "Leaders" : "Leader") + "</dt><dd>" + esc(leads.join(", ")) + "</dd>" : "")
     + "</dl>"   // how full the team is stays on See the Team
+    + spotMap(x)
     + '<div class="acts">' + calLink([x], "Add to Calendar") + '<button type="button" class="btn" data-svc="' + esc(x.s.key) + '" data-team="' + esc(x.t.name) + '">See the Team ›</button></div></section>';
 }
 
@@ -472,7 +574,7 @@ function confirmCard(close) {
     + "</section>";
 }
 function renderMe() {
-  CAL = [];
+  CAL = []; MAPV = [];
   var found = findMe(me);
   if (!found.exact && found.close.length) return confirmCard(found.close);   // never open someone else's spots on a guess
   if (!found.exact) return '<section class="card me">' + BACK + '<span class="kick">Your spots</span><h2>' + esc(me) + "</h2>"
@@ -598,6 +700,8 @@ function render() {
   var fm = document.getElementById("findme"); if (fm) fm.addEventListener("click", function () { leaveMe(); var q = document.getElementById("q"); q.value = fm.getAttribute("data-q"); render(); window.scrollTo(0, 0); try { q.focus(); } catch (e) {} });
   Array.prototype.forEach.call(document.querySelectorAll("[data-unsave]"), function (b) { b.addEventListener("click", function () { unsave(b.getAttribute("data-unsave")); render(); }); });
   Array.prototype.forEach.call(document.querySelectorAll("[data-cal]"), function (b) { b.addEventListener("click", function () { openCal(+b.getAttribute("data-cal")); }); });
+  Array.prototype.forEach.call(document.querySelectorAll("[data-mapv]"), function (b) { b.addEventListener("click", function (e) { e.stopPropagation(); openMap(+b.getAttribute("data-mapv")); }); });
+  Array.prototype.forEach.call(document.querySelectorAll("[data-smt]"), function (b) { b.addEventListener("click", function () { toggleMap(b); }); });
   Array.prototype.forEach.call(document.querySelectorAll("[data-row]"), function (b) { b.addEventListener("click", function () { openTeam(b.getAttribute("data-row")); }); });
   var up = document.getElementById("allteams"); if (up) up.addEventListener("click", allTeamsUp);
   if (!q) renderChips();
