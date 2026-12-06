@@ -81,7 +81,11 @@ dl.roles dd{color:var(--ink)}
 footer{padding:0 var(--gut) 32px}
 footer .help{padding:16px;border-radius:16px;background:var(--maroon);color:#f1dfd9;font-size:15px}
 footer .help b{display:block;color:#fff;font-size:17px;margin-bottom:2px}
-footer .help a{color:#fff;font-weight:600;overflow-wrap:anywhere}
+/* Dec 5 phone check: the same Call and Email buttons as the Teams page (the email was a small inline link) */
+footer .hacts{display:grid;gap:8px;margin-top:12px}
+footer .hbtn{display:flex;flex-direction:column;align-items:flex-start;justify-content:center;padding:10px 14px;border-radius:12px;background:#fff;color:var(--ink);text-decoration:none;min-height:44px}
+footer .hbtn b{display:block;margin:0;font-size:16px;color:var(--red)}
+footer .hbtn span{font-size:13px;color:var(--muted);overflow-wrap:anywhere}
 @media print{
   html,body{background:#fff;font-size:12pt}
   header{padding:12px 16px;-webkit-print-color-adjust:exact;print-color-adjust:exact}
@@ -96,12 +100,12 @@ footer .help a{color:#fff;font-weight:600;overflow-wrap:anywhere}
 </head>
 <body>
 <header><p class="kicker">Life.Church Edmond · Host Team</p><h1>Coach Guide</h1></header>
-<div id="backbar"><a class="back" id="back" href="./">‹ Christmas Teams</a></div>
+<div id="backbar" role="navigation" aria-label="Back"><a class="back" id="back" href="./">‹ Christmas Teams</a></div>
 <main>
 <section class="card intro noprint"><p>Read this before your first Christmas service. Thank you for serving!</p></section>
 <section class="card doc" id="where"><h2>Where Can I Find…? 🔍</h2><dl class="where"><dt>Brooms & Dustpans</dt><dd>Hospitality area, kitchen or janitor closet</dd><dt>Candle Lighters</dt><dd>Basket at Host Team Check-in</dd><dt>Candle Supplies</dt><dd>Storage room at Host Team Check-in, or by the Campus Office</dd><dt>Cones & Signs</dt><dd>Garage</dd><dt>Cookies for Hospitality</dt><dd>Kitchen pantry (behind the coffee brewers)</dd><dt>Earplugs</dt><dd>Storage room at Host Team Check-in</dd><dt>Folding Chairs</dt><dd>Upstairs mezzanine, and the hallway by Host Team Check-in</dd><dt>Golf Cart Keys</dt><dd>Small black basket at Host Team Check-in</dd><dt>Golf Carts</dt><dd>Garage. During services, they’re parked between the office portico and the Stairs Entrance.</dd><dt>Mop & Mop Bucket</dt><dd>Janitor closet in the LifeKids hallway</dd><dt>Paper Towels</dt><dd>Communion tables, hospitality area or kitchen pantry</dd><dt>Seatback Supplies (pens, giving envelopes, prayer cards and more)</dt><dd>Storage room at Host Team Check-in</dd><dt>Towels for Spills</dt><dd>Hospitality area or kitchen pantry</dd><dt>Vacuum Cleaner</dt><dd>Storage room at Host Team Check-in</dd><dt>Walkie-Talkies</dt><dd>Storage room at Host Team Check-in</dd></dl></section>
 </main>
-<footer><section class="help"><b>Questions?</b>Ask your coach, or reach out to the staff at <a href="mailto:edmondhostteamteam@life.church">edmondhostteamteam@life.church</a>.</section></footer>
+<footer><section class="help"><b>Questions?</b>Ask your coach, or reach out to Host Team staff.<div class="hacts"><a class="hbtn" href="tel:+14056885433"><b>Call 405-688-5433</b><span>Ask for Host Team staff</span></a><a class="hbtn" href="mailto:edmondhostteamteam@life.church"><b>Email Host Team Staff</b><span>edmondhostteamteam@life.church</span></a></div></section></footer>
 <div id="lb" role="dialog" aria-modal="true" aria-label="Map"><button type="button" class="x">Close</button><img alt=""></div>
 <script>(function(){
   var me = String(new URLSearchParams(location.search).get("me") || "").replace(/\/+$/, "");
@@ -114,10 +118,11 @@ footer .help a{color:#fff;font-weight:600;overflow-wrap:anywhere}
   });
   // Tap a map to see it at full size and pan around it.
   var lb = document.getElementById("lb"), z = lb.querySelector("img");
-  function close() { lb.classList.remove("on"); document.body.style.overflow = ""; }
+  var from = null;   // focus goes back to the Enlarge button after Close (Dec 5 accessibility pass)
+  function close() { if (!lb.classList.contains("on")) return; lb.classList.remove("on"); document.body.style.overflow = ""; if (from) from.focus(); from = null; }
   [].forEach.call(document.querySelectorAll("figure.zoom"), function (f) {
     var i = f.querySelector("img");
-    function open() { z.src = i.src; z.alt = i.alt; z.style.width = "max(100%, " + i.naturalWidth + "px)"; lb.classList.add("on"); document.body.style.overflow = "hidden"; lb.scrollTop = 0; lb.scrollLeft = 0; lb.querySelector(".x").focus(); }
+    function open() { z.src = i.src; z.alt = i.alt; z.style.width = "max(100%, " + i.naturalWidth + "px)"; lb.classList.add("on"); document.body.style.overflow = "hidden"; lb.scrollTop = 0; lb.scrollLeft = 0; from = f.querySelector(".zbtn"); lb.querySelector(".x").focus(); }
     i.addEventListener("click", open); f.querySelector(".zbtn").addEventListener("click", open);
   });
   lb.querySelector(".x").addEventListener("click", close);
