@@ -1,9 +1,8 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
+<base target="_top">
 <meta charset="utf-8">
-<meta name="theme-color" content="#3a1414">
-<meta name="robots" content="noindex">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Christmas Teams · Life.Church Edmond Host Team</title>
 <style>
@@ -185,13 +184,12 @@ body.closed #filters,body.closed .find,body.closed footer,body.closed #backbar{d
 <div class="hacts"><a class="hbtn" href="tel:+14056885433"><b>Call 405-688-5433</b><span>Ask for Host Team staff</span></a>
 <a class="hbtn" href="mailto:edmondhostteamteam@life.church"><b>Email Host Team Staff</b><span>edmondhostteamteam@life.church</span></a></div></section></footer>
 <script>
-var DATA = null;   // null on the Google Site copy, which fetches it from DATA_URL
-var DATA_URL = "https://script.google.com/macros/s/AKfycbxQh7Fpin-4T6veKJG9H_hzHCWuzQEfNu4X5tfmKr3e6fP0fDewqMp8mh4uZlJWYfBn/exec";
-var WANT = String(new URLSearchParams(location.search).get("s") || "").toUpperCase().replace(/[^A-Z0-9]+/g, "");
-var WANT_TEAM = String(new URLSearchParams(location.search).get("t") || "").toLowerCase().replace(/[^a-z]+/g, "");
-var WANT_ME = String(new URLSearchParams(location.search).get("me") || "").replace(/\/+$/, "");   // ?me=Jane+Smith opens that person's spots
-var SHARE_BASE = "https://go2.lc/htchristmasteams";   // Share my Schedule sends the short link (go2.lc redirects here)
-(function () { var s = location.search, c = s.replace(/(\/|%2F)+$/i, "").replace(/%20/g, "+"); if (c !== s) { try { history.replaceState(null, "", location.pathname + c + location.hash); } catch (e) {} } })();   // the link volunteers get
+var DATA = <?!= dataJson ?>;   // null on the Google Site copy, which fetches it from DATA_URL
+var DATA_URL = "";
+var WANT = <?!= wantJson ?>;
+var WANT_TEAM = <?!= teamJson ?>;
+var WANT_ME = <?!= meJson ?>;   // ?me=Jane+Smith opens that person's spots
+var SHARE_BASE = "https://edmondhostteam-afk.github.io/christmas-teams/";   // the link volunteers get
 var me = "";        // the name whose spots are showing, or "" for the usual page
 var fromMe = "";    // set when a team was opened from someone's spots, so the page offers a way back
 var cur = null;     // a service key, or "ALL" for every service time
@@ -317,7 +315,7 @@ function renderTeam() {
     // The header names the service and the huddle, so the card only says when the whole team arrives at its own time.
     // "‹ All Teams" goes up to the coach rows (not on a team opened from someone's spots: that page has its own way back).
     var sub = teamSub(found[0].t, s);
-    return (fromMe ? "" : '<button type="button" class="back up" id="allteams">‹ All Teams</button>') + '<h2 class="vh">' + esc(team) + ", " + esc(svcName(s)) + "</h2>"
+    return (fromMe && !(history.state && history.state.rows) ? "" : '<button type="button" class="back up" id="allteams">‹ All Teams</button>') + '<h2 class="vh">' + esc(team) + ", " + esc(svcName(s)) + "</h2>"
       + teamCard(found[0].t, team, /^Arrive/.test(sub) ? sub.replace(". Peak service", "") : "", true);
   }
   if (!found.length) return svcs.filter(unread).map(unreadCard).join("") + '<section class="card"><p class="empty">No ' + esc(team) + " team on the sheets yet.</p></section>";
@@ -416,7 +414,9 @@ function findMe(wanted) {
   return { exact: exact, close: order.map(function (k) { return by[k]; }) };
 }
 function arriveFor(x) { return x.l.arrive ? { when: x.l.arrive, what: "Arrive" } : { when: x.s.huddle, what: "Team huddle" }; }
-function leadersFor(x) { return x.t.lines.filter(function (l) { return l.leader && l.name && !l.hid && l !== x.l; }).map(function (l) { return l.name; }); }
+// Leaders in the same order on every card (Dec 5): by last name, then first name, so "Kristi Walker, Ryan Walker" never flips.
+function byLast(a, b) { var la = a.split(" ").pop(), lb = b.split(" ").pop(); return la.localeCompare(lb) || a.localeCompare(b); }
+function leadersFor(x) { return x.t.lines.filter(function (l) { return l.leader && l.name && !l.hid && l !== x.l; }).map(function (l) { return l.name; }).sort(byLast); }
 
 // A calendar file for the phone to add. Times are Central (UTC-6 in December).
 function icsStamp(date, time) {
@@ -554,7 +554,9 @@ function spotCard(x) {
     + '<dt class="sp">Spot</dt><dd class="sp"><span>' + (x.l.leader ? '<span class="star" style="color:var(--gold)">★</span> ' : "") + nb(esc(x.l.label)) + "</span>" + (map ? MAP_BTN : "") + "</dd>"
     + "</dl>"   // how full the team is stays on See the Team
     + map
-    + '<div class="acts">' + calLink([x], "Add to Calendar") + '<button type="button" class="btn" data-svc="' + esc(x.s.key) + '" data-team="' + esc(x.t.name) + '">See the Team ›</button></div></section>';
+    + '<div class="acts">' + calLink([x], "Add to Calendar") + (x.t.name === "Coach"   // Dec 5: a coach's card opens every team at that service (the coach rows), not just the coaches
+      ? '<button type="button" class="btn" data-svc="' + esc(x.s.key) + '" data-team="">See All Teams ›</button>'
+      : '<button type="button" class="btn" data-svc="' + esc(x.s.key) + '" data-team="' + esc(x.t.name) + '">See the Team ›</button>') + "</div></section>";
 }
 
 // Before You Serve: a training page per team on the Teams site, listed inside the name card (GitHub Pages; the Apps Script copy links there too).
@@ -631,7 +633,7 @@ function leaveMe() { me = ""; fromMe = ""; setAddress(""); }
 function openTeamFromMe(k, t) {
   var name = (findMe(me).exact || {}).name || me;
   me = ""; fromMe = name;
-  try { history.pushState({ me: name }, "", location.pathname + "?s=" + encodeURIComponent(k) + "&t=" + slug(t)); } catch (e) {}
+  try { history.pushState({ me: name, rowsFor: t ? "" : k }, "", location.pathname + "?s=" + encodeURIComponent(k) + (t ? "&t=" + slug(t) : "")); } catch (e) {}
   pick(k, t);
 }
 function backToMe() { var n = fromMe; fromMe = ""; showMe(n); }
@@ -641,13 +643,14 @@ document.getElementById("backme").addEventListener("click", function () {
 // Coach rows and team pages each have their own address (?s=TUE530, ?s=TUE530&t=greeter), so the phone's back swipe
 // moves between them. The current entry is set to what's showing first, in case a chip changed it without a new address.
 function svcAddress(t) { return "?s=" + encodeURIComponent(cur) + (t ? "&t=" + slug(t) : ""); }
-function openTeam(t) { setAddress(svcAddress("")); try { history.pushState({ rows: 1 }, "", location.pathname + svcAddress(t)); } catch (e) {} pick(null, t); }
+function openTeam(t) { try { history.replaceState(history.state, "", location.pathname + svcAddress("")); } catch (e) {} try { history.pushState({ rows: 1 }, "", location.pathname + svcAddress(t)); } catch (e) {} pick(null, t); }
 // "‹ All Teams": back to the rows if they came from there, else (a leader's link) a new step, so swiping back returns to the team.
 function allTeamsUp() {
   if (history.state && history.state.rows) { history.back(); return; }
   setAddress(svcAddress(team)); try { history.pushState({ up: 1 }, "", location.pathname + svcAddress("")); } catch (e) {} pick(null, "");
 }
 window.addEventListener("popstate", function (e) {
+  if (fromMe && e.state && e.state.rowsFor) { cur = e.state.rowsFor; team = ""; document.getElementById("q").value = ""; render(); window.scrollTo(0, 0); return; }
   if (fromMe) { backToMe(); return; }
   if (e.state && e.state.me) { fromMe = ""; showMe(e.state.me); return; }
   if (!DATA || DATA.closed) return;
@@ -702,7 +705,7 @@ function render() {
   document.getElementById("filters").classList.toggle("hide", !!q || !!me);
   document.querySelector(".find").classList.toggle("hide", !!me && !q);   // no search bar on a personal page
   document.getElementById("backbar").classList.toggle("hide", !!me || !fromMe);
-  document.getElementById("main").innerHTML = q.length >= 2 ? renderSearch(q) : me ? renderMe() : rememberedCard() + renderService();
+  document.getElementById("main").innerHTML = q.length >= 2 ? renderSearch(q) : me ? renderMe() : (fromMe ? "" : rememberedCard()) + renderService();   // no Saved Schedules card under "‹ Back to Your Spots"
   Array.prototype.forEach.call(document.querySelectorAll("[data-open]"), function (b) { b.addEventListener("click", function () { pick(b.getAttribute("data-open"), null); }); });
   Array.prototype.forEach.call(document.querySelectorAll("[data-me]"), function (b) { b.addEventListener("click", function () { showMe(b.getAttribute("data-me"), true); }); });
   Array.prototype.forEach.call(document.querySelectorAll("[data-team]"), function (b) { b.addEventListener("click", function () { openTeamFromMe(b.getAttribute("data-svc"), b.getAttribute("data-team")); }); });
