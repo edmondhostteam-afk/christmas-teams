@@ -419,6 +419,12 @@ function arriveFor(x) { return x.l.arrive ? { when: x.l.arrive, what: "Arrive" }
 // Leaders in the same order on every card (Dec 5): by last name, then first name, so "Kristi Walker, Ryan Walker" never flips.
 function byLast(a, b) { var la = a.split(" ").pop(), lb = b.split(" ").pop(); return la.localeCompare(lb) || a.localeCompare(b); }
 function leadersFor(x) { return x.t.lines.filter(function (l) { return l.leader && l.name && !l.hid && l !== x.l; }).map(function (l) { return l.name; }).sort(byLast); }
+// Coaches are the top volunteer role, so a coach's card has no Leader row. It lists the other coaches at that service
+// as Co-coach or Co-coaches instead, or nothing when they coach it alone (Daniel, Dec 6).
+function coCoachesFor(x) {
+  var seen = {}; seen[compact(x.l.name)] = 1;
+  return x.t.lines.filter(function (l) { if (!l.name || l.hid || l === x.l || seen[compact(l.name)]) return false; seen[compact(l.name)] = 1; return true; }).map(function (l) { return l.name; }).sort(byLast);
+}
 
 // A calendar file for the phone to add. Times are Central (UTC-6 in December).
 function icsStamp(date, time) {
@@ -546,12 +552,12 @@ var mapFrom = null;
 function closeMap() { var lb = document.getElementById("mapv"); if (!lb || !lb.classList.contains("on")) return; lb.classList.remove("on"); document.body.style.overflow = ""; if (mapFrom && document.contains(mapFrom)) mapFrom.focus(); mapFrom = null; }
 
 function spotCard(x) {
-  var a = arriveFor(x), leads = leadersFor(x), map = spotMap(x);
+  var a = arriveFor(x), coach = x.t.name === "Coach", leads = coach ? coCoachesFor(x) : leadersFor(x), map = spotMap(x);
   // The huddle (or check-in) time sits right under the day and time, in a highlight bar. No Peak pill here.
   // Then leaders, team, and the spot last and larger, with Show Map beside it and the map under it (Dec 5, Daniel).
   return '<section class="card spot"><h3>' + nb(esc(svcName(x.s))) + "</h3>"
     + '<p class="hud"><span>' + esc(a.what === "Arrive" ? "Arrive by" : "Team huddle") + "</span><b>" + esc(a.when) + "</b></p><dl>"
-    + (leads.length ? "<dt>" + (leads.length > 1 ? "Leaders" : "Leader") + "</dt><dd>" + esc(leads.join(", ")) + "</dd>" : "")
+    + (leads.length ? "<dt>" + (coach ? (leads.length > 1 ? "Co-coaches" : "Co-coach") : leads.length > 1 ? "Leaders" : "Leader") + "</dt><dd>" + esc(leads.join(", ")) + "</dd>" : "")
     + "<dt>Team</dt><dd>" + esc(x.t.name) + "</dd>"
     + '<dt class="sp">Spot</dt><dd class="sp"><span>' + (x.l.leader ? '<span class="star" style="color:var(--gold)">★</span> ' : "") + nb(esc(x.l.label)) + "</span>" + (map ? MAP_BTN : "") + "</dd>"
     + "</dl>"   // how full the team is stays on See the Team
