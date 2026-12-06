@@ -116,7 +116,7 @@ footer .hbtn span{font-size:13px;color:var(--muted);overflow-wrap:anywhere}
 .spot h3{margin:0;font-size:18px;line-height:1.3}
 .spot .hud{display:flex;align-items:baseline;justify-content:space-between;gap:10px;margin:10px 0 2px;padding:10px 12px;border-radius:10px;background:#f6ecd2;font-size:15px;color:var(--ink)}
 .spot .hud b{font-size:20px;color:var(--red);white-space:nowrap}
-.spot dl{margin:10px 0 0;display:grid;grid-template-columns:auto minmax(0,1fr);gap:6px 12px;font-size:15px}
+.spot dl{margin:10px 0 0;display:grid;grid-template-columns:86px minmax(0,1fr);gap:6px 12px;font-size:15px}
 .spot dt{color:var(--muted)}
 .spot dd{margin:0;font-weight:600;overflow-wrap:anywhere}
 .pickme{display:block;width:100%;text-align:left;margin-top:8px}
@@ -554,14 +554,15 @@ function closeMap() { var lb = document.getElementById("mapv"); if (!lb || !lb.c
 function spotCard(x) {
   var a = arriveFor(x), coach = x.t.name === "Coach", leads = coach ? coCoachesFor(x) : leadersFor(x), map = spotMap(x);
   // The huddle (or check-in) time sits right under the day and time, in a highlight bar. No Peak pill here.
-  // Then leaders, team, and the spot last and larger, with Show Map beside it and the map under it (Dec 5, Daniel).
+  // Then Your spot, larger, with Show Map beside it and the map under it; then Team, then Leader or Co-coach (Dec 6, Daniel).
+  // Both lists share one label width so the values line up above and below the map. How full the team is stays on See the Team.
   return '<section class="card spot"><h3>' + nb(esc(svcName(x.s))) + "</h3>"
     + '<p class="hud"><span>' + esc(a.what === "Arrive" ? "Arrive by" : "Team huddle") + "</span><b>" + esc(a.when) + "</b></p><dl>"
-    + (leads.length ? "<dt>" + (coach ? (leads.length > 1 ? "Co-coaches" : "Co-coach") : leads.length > 1 ? "Leaders" : "Leader") + "</dt><dd>" + esc(leads.join(", ")) + "</dd>" : "")
+    + '<dt class="sp">Your spot</dt><dd class="sp"><span>' + (x.l.leader ? '<span class="star" style="color:var(--gold)">★</span> ' : "") + nb(esc(x.l.label)) + "</span>" + (map ? MAP_BTN : "") + "</dd>"
+    + "</dl>" + map + "<dl>"
     + "<dt>Team</dt><dd>" + esc(x.t.name) + "</dd>"
-    + '<dt class="sp">Spot</dt><dd class="sp"><span>' + (x.l.leader ? '<span class="star" style="color:var(--gold)">★</span> ' : "") + nb(esc(x.l.label)) + "</span>" + (map ? MAP_BTN : "") + "</dd>"
-    + "</dl>"   // how full the team is stays on See the Team
-    + map
+    + (leads.length ? "<dt>" + (coach ? (leads.length > 1 ? "Co-coaches" : "Co-coach") : leads.length > 1 ? "Leaders" : "Leader") + "</dt><dd>" + esc(leads.join(", ")) + "</dd>" : "")
+    + "</dl>"
     + '<div class="acts">' + calLink([x], "Add to Calendar") + (x.t.name === "Coach"   // Dec 5: a coach's card opens every team at that service (the coach rows), not just the coaches
       ? '<button type="button" class="btn" data-svc="' + esc(x.s.key) + '" data-team="">See All Teams ›</button>'
       : '<button type="button" class="btn" data-svc="' + esc(x.s.key) + '" data-team="' + esc(x.t.name) + '">See the Team ›</button>') + "</div></section>";
