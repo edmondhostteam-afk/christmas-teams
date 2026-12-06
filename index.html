@@ -1,8 +1,9 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-<base target="_top">
 <meta charset="utf-8">
+<meta name="theme-color" content="#3a1414">
+<meta name="robots" content="noindex">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Christmas Teams · Life.Church Edmond Host Team</title>
 <style>
@@ -184,12 +185,13 @@ body.closed #filters,body.closed .find,body.closed footer,body.closed #backbar{d
 <div class="hacts"><a class="hbtn" href="tel:+14056885433"><b>Call 405-688-5433</b><span>Ask for Host Team staff</span></a>
 <a class="hbtn" href="mailto:edmondhostteamteam@life.church"><b>Email Host Team Staff</b><span>edmondhostteamteam@life.church</span></a></div></section></footer>
 <script>
-var DATA = <?!= dataJson ?>;   // null on the Google Site copy, which fetches it from DATA_URL
-var DATA_URL = "";
-var WANT = <?!= wantJson ?>;
-var WANT_TEAM = <?!= teamJson ?>;
-var WANT_ME = <?!= meJson ?>;   // ?me=Jane+Smith opens that person's spots
-var SHARE_BASE = "https://edmondhostteam-afk.github.io/christmas-teams/";   // the link volunteers get
+var DATA = null;   // null on the Google Site copy, which fetches it from DATA_URL
+var DATA_URL = "https://script.google.com/macros/s/AKfycbxQh7Fpin-4T6veKJG9H_hzHCWuzQEfNu4X5tfmKr3e6fP0fDewqMp8mh4uZlJWYfBn/exec";
+var WANT = String(new URLSearchParams(location.search).get("s") || "").toUpperCase().replace(/[^A-Z0-9]+/g, "");
+var WANT_TEAM = String(new URLSearchParams(location.search).get("t") || "").toLowerCase().replace(/[^a-z]+/g, "");
+var WANT_ME = String(new URLSearchParams(location.search).get("me") || "").replace(/\/+$/, "");   // ?me=Jane+Smith opens that person's spots
+var SHARE_BASE = "https://go2.lc/htchristmasteams";   // Share my Schedule sends the short link (go2.lc redirects here)
+(function () { var s = location.search, c = s.replace(/(\/|%2F)+$/i, "").replace(/%20/g, "+"); if (c !== s) { try { history.replaceState(null, "", location.pathname + c + location.hash); } catch (e) {} } })();   // the link volunteers get
 var me = "";        // the name whose spots are showing, or "" for the usual page
 var fromMe = "";    // set when a team was opened from someone's spots, so the page offers a way back
 var cur = null;     // a service key, or "ALL" for every service time
