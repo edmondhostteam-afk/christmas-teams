@@ -1,0 +1,134 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="theme-color" content="#3a1414">
+<meta name="robots" content="noindex">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Team Roll Call for Coaches · Life.Church Edmond Host Team</title>
+<style>
+:root{--cream:#efe4c8;--cream-2:#f7f0de;--red:#a9170d;--maroon:#3a1414;--ink:#2a1a17;--muted:#7a6a62;--line:#e4d7b8;--card:#fffdf8;--gold:#b8860b}
+*{box-sizing:border-box}
+/* One phone-width column on wide screens: the side gutter grows so content stays 720px wide. */
+:root{--gut:max(16px,calc((100% - 720px) / 2))}
+html,body{margin:0;background:var(--cream);color:var(--ink);font:16px/1.5 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;-webkit-text-size-adjust:100%}
+header{background:var(--maroon);color:#fff;padding:18px var(--gut) 14px;padding-top:calc(18px + env(safe-area-inset-top,0px))}
+header .kicker{margin:0 0 2px;font-size:12px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:#f1dfd9}
+header h1{margin:0;font-size:24px;line-height:1.2;letter-spacing:-.01em}
+#backbar{padding:12px var(--gut) 0}
+.back{display:inline-flex;align-items:center;min-height:44px;color:var(--red);font-size:16px;font-weight:600;text-decoration:none}
+main{padding:4px var(--gut) 0}
+.card{background:var(--card);border-radius:16px;padding:16px;margin:0 0 12px;box-shadow:0 1px 2px rgba(58,20,20,.06)}
+.intro p{margin:0}
+.intro .btn{margin-top:12px}
+.btn{display:inline-flex;align-items:center;justify-content:center;min-height:44px;padding:8px 16px;border-radius:999px;border:1px solid var(--red);background:var(--red);color:#fff;font:inherit;font-size:15px;font-weight:600;text-decoration:none}
+.toc{margin:14px 0 0;padding:12px 0 0;border-top:1px solid var(--line)}
+.toc .kick,.doc .kick{display:block;font-size:12px;font-weight:700;letter-spacing:.05em;text-transform:uppercase;color:var(--muted)}
+.toc a{display:flex;align-items:center;justify-content:space-between;min-height:44px;color:var(--red);font-weight:600;text-decoration:none;border-top:1px solid var(--line)}
+.toc a:first-of-type{border-top:0}
+.toc .down{flex:0 0 16px}
+.doc h2{margin:2px 0 8px;font-size:21px;line-height:1.25}
+.doc h3{margin:20px 0 6px;font-size:17px;line-height:1.3;padding-left:10px;border-left:4px solid var(--red)}
+.doc h4{margin:14px 0 4px;font-size:15px;line-height:1.3;color:var(--maroon)}
+.doc p{margin:6px 0}
+.doc ul,.doc ol{margin:6px 0;padding-left:22px}
+.doc li{margin:4px 0}
+.doc ul.say{list-style:none;padding-left:12px;margin:4px 0 2px;color:var(--muted);font-style:italic}
+.doc ul.em{list-style:none;padding-left:0}
+.doc ul.em li{display:flex;gap:10px}
+.doc ul.em .ic{flex:0 0 22px;text-align:center}
+.doc img.thumb{flex:0 0 76px;width:76px;height:auto;max-height:84px;object-fit:contain;object-position:center top;align-self:flex-start;margin-top:2px;border-radius:8px;border:1px solid var(--line);background:#fff}
+.doc .wp{display:flex;gap:10px;align-items:flex-start}
+.doc .wp span{flex:1}
+.doc .side{display:flex;gap:14px;align-items:center;margin:6px 0 10px}
+.doc .side p{flex:1;margin:0}
+.doc .side img{flex:0 0 96px;width:96px;height:auto;border-radius:12px;border:1px solid var(--line);background:#fff}
+.doc .tip{background:#f6ecd2;border-left:4px solid var(--gold);border-radius:8px;padding:10px 12px;margin:8px 0}
+.doc .shift{display:flex;align-items:baseline;justify-content:space-between;gap:10px;flex-wrap:wrap;margin:0;padding:10px 12px;border-radius:10px;background:#f6ecd2}
+.doc .shift b{color:var(--red);font-size:17px}
+.doc a{color:var(--red);font-weight:600}
+figure{margin:10px 0}
+/* Order of Service timeline: time, a rail with a dot per step, then the step and whether you're serving. */
+.doc ol.oos{list-style:none;margin:10px 0 4px;padding:0}
+.doc ol.oos li{position:relative;display:grid;grid-template-columns:42px 1fr;gap:0 22px;margin:0;min-height:calc(52px + var(--m) * 1.6px)}
+.doc ol.oos li.end{min-height:0}
+.oos li::before{content:"";position:absolute;left:53px;top:12px;bottom:-4px;width:4px;margin-left:-2px;border-radius:2px;background:var(--red)}
+.oos li.l::before{background:var(--gold)}
+.oos li.end::before{display:none}
+.oos li::after{content:"";position:absolute;left:53px;top:5px;width:16px;height:16px;margin-left:-8px;border-radius:50%;background:var(--red);box-shadow:0 0 0 3px var(--card)}
+.oos li.l::after{background:var(--gold)}
+.oos time{font-weight:700;color:var(--maroon);font-variant-numeric:tabular-nums;text-align:right;line-height:26px}
+.oos b{display:block;font-size:17px;line-height:26px}
+.oos .tag{display:inline-block;margin:2px 0 0;padding:3px 9px;border-radius:8px;font-size:13px;font-weight:700;line-height:1.4;background:#f9e3e0;color:var(--red)}
+.oos li.l .tag{background:#f6ecd2;color:var(--maroon);box-shadow:inset 0 0 0 1px var(--gold)}
+.oos small{display:block;margin-top:4px;font-size:14px;line-height:1.35;color:var(--muted)}
+figure img{display:block;width:100%;height:auto;border-radius:10px;border:1px solid var(--line);background:#fff}
+.doc img.plain,.doc img.thumb.plain{border:0;border-radius:0;background:transparent;mix-blend-mode:multiply}
+figure.small img{width:auto;max-width:60%}
+figure.zoom img{cursor:zoom-in}
+.zbtn{display:flex;align-items:center;gap:6px;margin:2px 0 0 auto;min-height:44px;padding:0 2px;border:0;background:none;color:var(--red);font:inherit;font-size:15px;font-weight:600}
+#lb{position:fixed;inset:0;z-index:9;display:none;overflow:auto;-webkit-overflow-scrolling:touch;background:#1c1210}
+#lb.on{display:flex}
+#lb img{display:block;flex:none;max-width:none;height:auto;margin:auto;background:#fff}
+#lb .x{position:fixed;top:calc(10px + env(safe-area-inset-top,0px));right:10px;min-height:44px;padding:0 18px;border:0;border-radius:999px;background:var(--maroon);color:#fff;font:inherit;font-weight:600}
+.doc ul.key{list-style:none;padding:8px 12px;margin:0 0 10px;border-radius:10px;background:#f6ecd2;font-size:15px}
+.doc ul.key li{margin:3px 0}
+dl.where{margin:0}
+dl.where dt{font-weight:700;padding-top:10px;border-top:1px solid var(--line)}
+dl.where dt:first-child{border-top:0;padding-top:0}
+dl.where dd{margin:2px 0 10px;color:var(--muted)}
+dl.roles dd{color:var(--ink)}
+footer{padding:0 var(--gut) 32px}
+footer .help{padding:16px;border-radius:16px;background:var(--maroon);color:#f1dfd9;font-size:15px}
+footer .help b{display:block;color:#fff;font-size:17px;margin-bottom:2px}
+/* Dec 5 phone check: the same Call and Email buttons as the Teams page (the email was a small inline link) */
+footer .hacts{display:grid;gap:8px;margin-top:12px}
+footer .hbtn{display:flex;flex-direction:column;align-items:flex-start;justify-content:center;padding:10px 14px;border-radius:12px;background:#fff;color:var(--ink);text-decoration:none;min-height:44px}
+footer .hbtn b{display:block;margin:0;font-size:16px;color:var(--red)}
+footer .hbtn span{font-size:13px;color:var(--muted);overflow-wrap:anywhere}
+@media print{
+  html,body{background:#fff;font-size:12pt}
+  header{padding:12px 16px;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+  #backbar,.noprint,footer{display:none}
+  .card{box-shadow:none;border:1px solid var(--line);break-inside:auto}
+  .doc h3,.doc h4{break-after:avoid}
+  figure{break-inside:avoid}
+  .zbtn,#lb{display:none}
+  .oos{break-inside:avoid;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+  figure img{max-width:70%}
+}</style>
+</head>
+<body>
+<header><p class="kicker">Life.Church Edmond · Host Team</p><h1>Team Roll Call for Coaches</h1></header>
+<div id="backbar" role="navigation" aria-label="Back"><a class="back" id="back" href="./">‹ Christmas Teams</a></div>
+<main>
+<section class="card intro noprint"><p>Read this before your first Christmas service. Thank you for serving!</p><nav class="toc noprint" aria-label="On this page"><span class="kick">On this page</span><a href="#before">Before Huddle <svg class="down" width="16" height="16" viewBox="0 0 16 16" aria-hidden="true"><path d="M8 2.5v11M3.5 9l4.5 4.5 4.5-4.5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></a><a href="#rollcall">Team Roll Call <svg class="down" width="16" height="16" viewBox="0 0 16 16" aria-hidden="true"><path d="M8 2.5v11M3.5 9l4.5 4.5 4.5-4.5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></a><a href="#practice">Practice First <svg class="down" width="16" height="16" viewBox="0 0 16 16" aria-hidden="true"><path d="M8 2.5v11M3.5 9l4.5 4.5 4.5-4.5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></a></nav></section>
+<section class="card doc" id="before"><h2>Before Huddle</h2><p>Check in at the Host Team Check-In computers for your printed name tag, and wear your Host Team badge and lanyard. Same as every volunteer.</p></section>
+<section class="card doc" id="rollcall"><h2>Team Roll Call</h2><ol><li>At huddle, scan the QR code with your phone’s camera. No QR code? Tap <b>Team Roll Call</b> on your spot and enter today’s leader code.</li><li>You’ll see every team at your service marked Done, Not Done or No Leader. Teams still to do are at the top.</li><li>Tap a team to do its roll call, the same way a role leader does. <b>Fill This Spot</b> and <b>Move</b> work across teams, so you can pull someone from another team.</li></ol><p class="tip">No staff member at huddle? Tap <b>Show Huddle QR Code</b> and hold it up for your role leaders.</p><p>Role leaders do the same steps on their own team: see <a href="leader-roll-call-guide.html">Team Roll Call for Role Leaders</a>.</p><p>If the page won’t load, use the paper sign-up sheet and tell staff what changed after the service.</p></section>
+<section class="card doc" id="practice"><h2>Practice First</h2><p>Before Dec 22, staff will share a practice QR code. Scan it to try roll call with sample names. Nothing you tap in practice counts.</p></section>
+</main>
+<footer><section class="help"><b>Questions?</b>Ask a Host Team staff member.<div class="hacts"><a class="hbtn" href="tel:+14056885433"><b>Call 405-688-5433</b><span>Ask for Host Team staff</span></a><a class="hbtn" href="mailto:edmondhostteamteam@life.church"><b>Email Host Team Staff</b><span>edmondhostteamteam@life.church</span></a></div></section></footer>
+<div id="lb" role="dialog" aria-modal="true" aria-label="Map"><button type="button" class="x">Close</button><img alt=""></div>
+<script>(function(){
+  var me = String(new URLSearchParams(location.search).get("me") || "").replace(/\/+$/, "");
+  var href = "./" + (me ? "?me=" + encodeURIComponent(me).replace(/%20/g, "+") : "");
+  var b = document.getElementById("back"); b.href = href; b.textContent = me ? "‹ Back to Your Spots" : "‹ Christmas Teams";
+  [].forEach.call(document.querySelectorAll("a.sched"), function (a) { a.href = href; });
+  // Links to another guide keep the name, so its back link still returns to that person's spots.
+  if (me) [].forEach.call(document.querySelectorAll('a[href*="-guide.html"]'), function (a) {
+    var h = a.getAttribute("href").split("#"); a.setAttribute("href", h[0] + "?me=" + encodeURIComponent(me).replace(/%20/g, "+") + (h[1] ? "#" + h[1] : ""));
+  });
+  // Tap a map to see it at full size and pan around it.
+  var lb = document.getElementById("lb"), z = lb.querySelector("img");
+  var from = null;   // focus goes back to the Enlarge button after Close (Dec 5 accessibility pass)
+  function close() { if (!lb.classList.contains("on")) return; lb.classList.remove("on"); document.body.style.overflow = ""; if (from) from.focus(); from = null; }
+  [].forEach.call(document.querySelectorAll("figure.zoom"), function (f) {
+    var i = f.querySelector("img");
+    function open() { z.src = i.src; z.alt = i.alt; z.style.width = "max(100%, " + i.naturalWidth + "px)"; lb.classList.add("on"); document.body.style.overflow = "hidden"; lb.scrollTop = 0; lb.scrollLeft = 0; from = f.querySelector(".zbtn"); lb.querySelector(".x").focus(); }
+    i.addEventListener("click", open); f.querySelector(".zbtn").addEventListener("click", open);
+  });
+  lb.querySelector(".x").addEventListener("click", close);
+  document.addEventListener("keydown", function (e) { if (e.key === "Escape") close(); });
+})();</script>
+</body>
+</html>
