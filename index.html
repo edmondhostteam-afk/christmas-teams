@@ -98,7 +98,7 @@ footer .hacts{display:grid;gap:8px}
 footer .hbtn{display:flex;flex-direction:column;align-items:flex-start;justify-content:center;padding:10px 14px;border-radius:12px;background:#fff;color:var(--ink);text-decoration:none;min-height:44px}
 footer .hbtn b{font-size:16px;color:var(--red)}
 footer .hbtn span{font-size:13px;color:var(--muted);overflow-wrap:anywhere}
-.card.me{margin-top:14px}
+.card.me,.card.wu{margin-top:14px}
 .saved .kick{display:block;font-size:12px;font-weight:700;letter-spacing:.05em;text-transform:uppercase;color:var(--muted);margin-bottom:2px}
 .saved li{align-items:center;padding:0;gap:4px}
 .saved .sname{flex:1 1 auto;min-width:0;min-height:48px;background:none;border:0;padding:0;text-align:left;font:inherit;font-size:17px;font-weight:600;color:var(--red);cursor:pointer;overflow-wrap:anywhere}
@@ -178,7 +178,6 @@ body.rcmode #filters,body.rcmode .find,body.rcmode footer,body.rcmode #backbar,b
 .rcstat p{margin:4px 0 0;font-size:15px;color:#4a3a33}
 .rcstat .how{font-size:14px;color:var(--muted)}
 .tag{display:inline-block;margin:2px 0 0;padding:1px 8px;border-radius:999px;font-size:12px;font-weight:700;background:#f5ead0;color:#7a4f00}
-.rcp .tag{border-radius:6px}
 .tag.add{background:#e8e1f3;color:#4b3a78}
 .go2{display:flex;align-items:center;justify-content:center;width:100%;min-height:56px;border:0;border-radius:999px;background:var(--ok);color:#fff;font:inherit;font-size:18px;font-weight:700;cursor:pointer}
 .rcdone{background:#e3efe6;border-radius:14px;padding:12px 14px;color:var(--ok);font-size:15px}
@@ -305,6 +304,21 @@ body.rcmode #filters,body.rcmode .find,body.rcmode footer,body.rcmode #backbar,b
 .ready .yes b{display:block;font-size:18px}
 .ready .two{display:flex;justify-content:space-between;gap:8px}
 .ready .two .link{padding-top:4px}
+/* Serving Today? (?here): the sign at Host Team Check-In. One box, names as they type, Add Me for walk-ups. */
+.wu h2{margin:0;font-size:24px;line-height:1.2}
+.wu .kick{display:block;font-size:13px;font-weight:800;letter-spacing:.06em;text-transform:uppercase;color:var(--red);margin:0 0 4px}
+.wu input{width:100%;margin:14px 0 0;font:inherit;font-size:19px;padding:13px 14px;border:2px solid var(--maroon);border-radius:14px;background:#fff;color:var(--ink)}
+.wu .tch{display:flex;flex-wrap:wrap;gap:8px;margin:12px 0 0}
+.wu .mt{display:flex;align-items:center;gap:10px;width:100%;min-height:62px;margin:0;padding:10px 4px;border:0;border-top:1px solid var(--line);background:none;font:inherit;color:inherit;text-align:left;cursor:pointer}
+.wu .mt:first-child{border-top:0}
+.wu .mlist{margin:12px 0 0}
+.wu .mt .w{flex:1;min-width:0}
+.wu .mt b{display:block;font-size:18px}
+.wu .mt .w > span{display:block;font-size:14px;color:#5a3a1a;font-weight:600}
+.wu .mt .chev{flex:none;color:var(--red);font-size:22px;font-weight:700}
+.wu .none{margin:14px 2px 0;font-size:16px;color:#4a3a33}
+.wu .add{display:flex;width:100%;min-height:56px;margin-top:14px;font-size:18px}
+.wu .err{margin:12px 2px 0;color:#8a1a10;font-size:15px;font-weight:600}
 .qrcard{margin-top:14px;text-align:center;display:flex;flex-direction:column;align-items:center;gap:8px;padding:20px 16px}
 .qrcard .k{font-size:12px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--red)}
 .qrcard h2{margin:0;font-size:26px}
@@ -354,6 +368,7 @@ var DATA_URL = "https://script.google.com/macros/s/AKfycbxQh7Fpin-4T6veKJG9H_hzH
 var WANT = String(new URLSearchParams(location.search).get("s") || "").toUpperCase().replace(/[^A-Z0-9]+/g, "");
 var WANT_TEAM = String(new URLSearchParams(location.search).get("t") || "").toLowerCase().replace(/[^a-z]+/g, "");
 var WANT_ME = String(new URLSearchParams(location.search).get("me") || "").replace(/\/+$/, "");   // ?me=Jane+Smith opens that person's spots
+var WANT_HERE = /[?&]here\b/i.test(location.search);   // ?here opens Serving Today? (the sign at Host Team Check-In). The GitHub copy reads it from its address.
 var SHARE_BASE = "https://go2.lc/htchristmasteams";   // Share my Schedule sends the short link (go2.lc redirects here)
 (function () { var s = location.search, c = s.replace(/(\/|%2F)+$/i, "").replace(/%20/g, "+"); if (c !== s) { try { history.replaceState(null, "", location.pathname + c + location.hash); } catch (e) {} } })();   // the link volunteers get
 var me = "";        // the name whose spots are showing, or "" for the usual page
@@ -992,6 +1007,15 @@ function rcApply(svcs, teams, p, stamp) {
       var typed = rcCleanName(p.name);
       if (!typed) return { ok: false, why: "name" };
       fill = { n: typed, m: "typed" };
+      if (p.walk) {
+        // A walk-up gets one spot. Once placed, moving them is a move like anyone else's (the wk goes with them).
+        var wid2 = String(p.walk), placed = Object.keys(teams).some(function (k) {
+          var r = teams[k] || {}, ss = r.s || {};
+          return Object.keys(ss).some(function (n) { return ss[n] && ss[n].f && ss[n].f.wk === wid2; }) || (r.x || []).some(function (x) { return x.wk === wid2; });
+        });
+        if (placed) return { ok: false, why: "taken" };
+        fill.wk = wid2;
+      }
     }
     mark(fill);
     if (num == null) {
@@ -1253,6 +1277,16 @@ function rcPlace(s, teams, ref, fromTeam, who) {
 }
 // Where someone is now, for the pick list and the confirm sheet.
 function rcWhere(e, team) { var lab = e.need ? "no spot yet" : (e.leader ? "★ " : "") + e.label; return e.t.name === team ? (e.need ? "Needs a Spot" : lab) : e.t.name + (e.need ? ", no spot yet" : " · " + lab); }
+// Walk-ups (Serving Today?, Add Me) at a service who don't have a spot yet. One who's been placed carries wk (their id).
+function rcWalkups(s, teams) {
+  var placed = {};
+  Object.keys(teams).forEach(function (k) {
+    var r = teams[k] || {}, ss = r.s || {};
+    Object.keys(ss).forEach(function (n) { var f = ss[n] && ss[n].f; if (f && f.wk) placed[f.wk] = 1; });
+    (r.x || []).forEach(function (x) { if (x.wk) placed[x.wk] = 1; });
+  });
+  return ((RCD.rc[s.key] || {}).walk || []).filter(function (w) { return w && w.i && !placed[w.i]; });
+}
 function rcNewId() { return "x" + Date.now().toString(36) + Math.floor(Math.random() * 1296).toString(36); }
 function rcRef(e) { return e.k === "x" ? "x" + e.x.i : (e.k === "fill" ? "f" : "n") + e.l.num; }
 function rcByRef(s, t, teams, ref) {
@@ -1300,7 +1334,7 @@ function rcRow(s, teams, e, withSpot) {
   if (withSpot) spotLine = '<span class="sp">' + (e.need ? "Needs a spot" : rcLab(e.label, e.leader)) + "</span>";
   if (e.k === "away") {
     return '<div class="rcp away"><span class="rctap"><span class="rcck mv" aria-hidden="true">→</span><span class="w"><span class="nm">' + nm + "</span>" + spotLine
-      + '<span class="sub">Moved to ' + esc(rcPlace(s, teams, e.sp.o.to, e.t.name, e.n)) + "</span></span></span></div>";
+      + '<span class="sub">' + (function (pl) { return pl === "Needs a Spot" ? "Waiting for a spot. See People." : "Moved to " + esc(pl); })(rcPlace(s, teams, e.sp.o.to, e.t.name, e.n)) + "</span></span></span></div>";
   }
   if (e.k === "line") {
     if (e.not) {
@@ -1308,11 +1342,10 @@ function rcRow(s, teams, e, withSpot) {
       subs = '<span class="sub">Not here. Tap if ' + esc(rcFirst(e.n)) + " arrives.</span>";
     } else if (e.here) {
       ck = '<span class="rcck on" aria-hidden="true">✓</span>';
-      subs = '<span class="sub ok">' + (e.ready ? "✓ Tapped Ready" : "✓ Here") + (e.at > 1 ? ", " + esc(rcClock(e.at)) : "") + "</span>";
+      subs = e.ready ? '<span class="sub ok">Tapped Ready</span>' : "";   // the green check says it; only a self check-in needs words
       btn = '<button type="button" class="rcsm mv" data-rcmove="n' + e.l.num + '">Move</button>';
     } else {
       ck = '<span class="rcck" aria-hidden="true"></span>';
-      subs = '<span class="sub">Not checked in</span>';
       btn = '<button type="button" class="rcsm" data-rcnot="' + e.l.num + '" aria-label="Mark ' + esc(e.n) + ' not here">Not Here</button>';
     }
     tap = '<button type="button" class="rctap" data-rchere="' + e.l.num + '" aria-pressed="' + e.here + '" aria-label="' + esc(e.n) + (e.here ? ", checked in. Tap to uncheck." : e.not ? ", not here. Tap to check in." : ". Tap to check in.") + '">';
@@ -1320,11 +1353,11 @@ function rcRow(s, teams, e, withSpot) {
     var f = e.k === "fill" ? e.f : e.x, tag = "";
     if (f.late && e.k === "x" && f.from === e.t.name + ":" + f.sp) tag = "";
     else if (f.late) tag = '<span class="sub">Was on ' + esc(rcPlace(s, teams, f.from, e.t.name)) + "</span>";
-    else if (f.m === "moved") tag = '<span class="tag">Moved from ' + esc(f.from ? rcPlace(s, teams, f.from, e.t.name) : f.fromLabel || "another team") + "</span>";
-    else if (f.m === "added") { var fl = String(f.fromLabel || "another service"), tail = " " + e.t.name; if (fl.slice(-tail.length) === tail) fl = fl.slice(0, -tail.length); tag = '<span class="tag add">Added from ' + esc(fl) + "</span>"; }
-    else tag = '<span class="tag add">Added Today</span>';
+    else if (f.m === "moved") tag = '<span class="sub">Moved from ' + esc(f.from ? rcPlace(s, teams, f.from, e.t.name) : f.fromLabel || "another team") + "</span>";
+    else if (f.m === "added") { var fl = String(f.fromLabel || "another service"), tail = " " + e.t.name; if (fl.slice(-tail.length) === tail) fl = fl.slice(0, -tail.length); tag = '<span class="sub">Added from ' + esc(fl) + "</span>"; }
+    else tag = '<span class="sub">' + (f.wk ? "Walked up, not on any sheet" : "Added today, not on any sheet") + "</span>";
     ck = '<span class="rcck on" aria-hidden="true">✓</span>';
-    subs = '<span class="sub ok">✓ Here' + (f.at ? ", " + esc(rcClock(f.at)) : "") + "</span>" + tag;
+    subs = tag;
     tap = '<button type="button" class="rctap" data-rcoff="' + esc(rcRef(e)) + '" aria-label="' + esc(e.n) + ', here. Tap to take them off.">';
     btn = e.need ? '<button type="button" class="rcgive" data-rcmove="' + esc(rcRef(e)) + '">Give a Spot</button>' : '<button type="button" class="rcsm mv" data-rcmove="' + esc(rcRef(e)) + '">Move</button>';
   }
@@ -1343,8 +1376,8 @@ function rcSpotCard(s, teams, m, g) {
     }
   });
   m.ps.forEach(function (e) { if (e.k === "x" && !e.need && nums.indexOf(e.x.sp) >= 0) { rows.push(rcRow(s, teams, e)); here++; } });
-  var n = g.lines.length, pill = open ? '<span class="ct need">Needs ' + open + "</span>"
-    : here > n ? '<span class="ct ok">✓ ' + (here - n) + " more than needed</span>" : here >= n ? '<span class="ct ok">✓ All here</span>' : '<span class="ct">' + here + " of " + n + " here</span>";
+  // Only what needs a leader shows on the heading (Daniel, Dec 7): the green checks already say who's here.
+  var pill = open ? '<span class="ct need">Needs ' + open + "</span>" : "";
   return '<section class="rcspot"><div class="sh"><h3>' + rcLab(g.label, g.leader) + "</h3>" + pill + "</div>" + rows.join("") + "</section>";
 }
 function rcTeamScreen(v) {
@@ -1352,19 +1385,19 @@ function rcTeamScreen(v) {
   if (!t) return rcBarHtml("Team Roll Call", v.team || "") + '<section class="card"><p class="empty">That team isn’t on today’s sheet.</p></section>';
   var teams = rcTeams(s.key), m = rcSum(s, t, teams), mode = rcMode(), tot = m.here + m.check + m.not;
   var seg = '<div class="rcseg" role="group" aria-label="Show"><button type="button" data-rcmode="s" aria-pressed="' + (mode === "s") + '">Spots' + (m.open ? '<span class="c o">' + m.open + " to fill</span>" : "") + "</button>"
-    + '<button type="button" data-rcmode="p" aria-pressed="' + (mode === "p") + '">People' + (m.check ? '<span class="c">' + m.check + " to check in</span>" : "") + "</button></div>";
+    + '<button type="button" data-rcmode="p" aria-pressed="' + (mode === "p") + '">People' + (m.need ? '<span class="c o">' + m.need + " waiting</span>" : m.check ? '<span class="c">' + m.check + " to check in</span>" : "") + "</button></div>";
   var pct = function (n) { return tot ? Math.round(1000 * n / tot) / 10 : 0; };
   var prog = '<section class="rcprog"><div class="top"><b>' + m.here + " of " + tot + " here</b>" + (m.not ? "<span>· " + m.not + " not here</span>" : "") + "</div>"
     + '<div class="pb" aria-hidden="true"><i style="width:' + pct(m.here) + '%"></i><i class="x" style="width:' + pct(m.not) + '%"></i></div>'
-    + (m.done ? '<p class="done">✓ Roll call done, ' + esc(rcClock(m.rec.d.at)) + '. You can still make changes. <button type="button" class="link" id="rcundo">Undo</button></p>' : "<p>Tap a name when they arrive.</p>") + "</section>";
+    + (m.done ? '<p class="done">✓ Roll call done. <button type="button" class="link" id="rcundo">Undo</button></p>' : "<p>Tap a name when they arrive.</p>") + "</section>";
   var need = m.ps.filter(function (e) { return e.need; });
   var needCard = need.length ? '<section class="rcneed"><div class="sh"><h3>Needs a Spot</h3><span class="ct">' + need.length + "</span></div>" + need.map(function (e) { return rcRow(s, teams, e); }).join("") + "</section>" : "";
   var body;
   if (mode === "p") {
-    var ps = m.ps.filter(function (e) { return e.k !== "away"; }).sort(function (a, b) { return norm(a.n) < norm(b.n) ? -1 : norm(a.n) > norm(b.n) ? 1 : 0; });
-    body = '<div class="rcsrch"><label for="rcpq" class="vh">Find a name on ' + esc(t.name) + '</label><input type="search" id="rcpq" placeholder="Find a name on ' + esc(t.name) + '" autocomplete="off" autocorrect="off" spellcheck="false" value="' + esc(v.q || "") + '"></div>'
+    var ps = m.ps.filter(function (e) { return e.k !== "away" && !e.need; }).sort(function (a, b) { return byLast(norm(a.n), norm(b.n)); });   // by last name (Daniel, Dec 7)
+    body = needCard + '<div class="rcsrch"><label for="rcpq" class="vh">Find a name on ' + esc(t.name) + '</label><input type="search" id="rcpq" placeholder="Find a name on ' + esc(t.name) + '" autocomplete="off" autocorrect="off" spellcheck="false" value="' + esc(v.q || "") + '"></div>'
       + '<section class="rcspot" id="rcplist">' + ps.map(function (e) { return rcRow(s, teams, e, true); }).join("") + '<p class="meta" id="rcpnone" hidden style="padding:12px 16px;margin:0">No one by that name on ' + esc(t.name) + ".</p></section>";
-  } else body = needCard + rcGroups(t).map(function (g) { return rcSpotCard(s, teams, m, g); }).join("");
+  } else body = rcGroups(t).map(function (g) { return rcSpotCard(s, teams, m, g); }).join("");
   return rcBarHtml("Team Roll Call · " + (s.practice ? "Practice" : s.time), t.name) + rcMsgHtml() + rcNoteHtml(v)
     + '<button type="button" class="back up" id="rchome">‹ All Teams</button>' + seg + prog + body
     + (m.done ? "" : '<button type="button" class="rcfinish" id="rcfinish">Finish Roll Call</button>')
@@ -1429,7 +1462,8 @@ function rcMoveTo(v, dest) {
 }
 
 // Fill This Spot and Add Someone Extra: everyone serving at that time, with their spot and whether they're here.
-// Needs a Spot first, then this team, then other teams A to Z. Typing a name also finds other services today.
+// Walk-ups first (they scanned Serving Today? and aren't on a sheet), then Needs a Spot, then this team, then other teams
+// A to Z. Typing a name also finds other services today.
 function rcFillScreen(v) {
   var s = rcSvc(v.svc), t = rcTeamOf(s, v.team);
   if (!t) return rcBarHtml("Fill This Spot", v.team || "") + '<section class="card"><p class="empty">That team isn’t on today’s sheet.</p></section>';
@@ -1448,7 +1482,7 @@ function rcFillScreen(v) {
     + '<div class="rcchips">' + chip("all", "Everyone", n(function (x) { return !x.dim; })) + chip("here", "Here now", n(function (x) { return x.e && x.e.here; })) + (n(function (x) { return x.e && x.e.need; }) ? chip("need", "Needs a Spot", n(function (x) { return x.e && x.e.need; })) : "") + "</div>"
     + '<div id="rcres">' + rcResults(v, v.q || "") + "</div>";
 }
-// Everyone at this service but the people already on this spot. { e, where, g: "need" | "mine" | "other", dim }
+// Everyone at this service but the people already on this spot. { e, where, g: "walk" | "need" | "mine" | "other", dim, walk }
 function rcPickList(v, q) {
   var s = rcSvc(v.svc), teams = rcTeams(s.key), w = norm(q).split(" ").filter(Boolean), out = [];
   var fits = function (name) { var nn = norm(name); return !w.length || (!!nn && w.every(function (x) { return nn.split(" ").some(function (p) { return p.indexOf(x) === 0; }); })); };
@@ -1459,21 +1493,23 @@ function rcPickList(v, q) {
       out.push({ e: e, where: rcWhere(e, v.team), g: e.need ? "need" : t.name === v.team ? "mine" : "other", dim: e.k === "line" && e.not });
     });
   });
+  rcWalkups(s, teams).forEach(function (wu) { if (fits(wu.n)) out.push({ walk: wu, e: { k: "walk", n: wu.n, here: true }, where: "No spot yet", g: "walk", dim: false }); });
   return out;
 }
 function rcResults(v, q) {
   var s = rcSvc(v.svc), f = v.f || "all", typedQ = norm(q).replace(/ /g, "").length >= 2 ? q : "";
   var list = rcPickList(v, typedQ).filter(function (x) { return f === "here" ? x.e.here : f === "need" ? x.e.need : true; });
-  var byName = function (a, b) { return a.dim - b.dim || (norm(a.e.n) < norm(b.e.n) ? -1 : norm(a.e.n) > norm(b.e.n) ? 1 : 0); };
+  var byName = function (a, b) { return a.dim - b.dim || byLast(norm(a.e.n), norm(b.e.n)); };
   var pills = function (e) { return e.here ? '<span class="rcstt h">✓ Here</span>' : e.not ? '<span class="rcstt x">Not here</span>' : '<span class="rcstt n">Not checked in</span>'; };
   RC_PICKS = [];
   var row = function (x) {
     if (x.dim) return '<div class="rcpk dim"><span class="w"><b>' + rcNm(x.e.n, x.e.stu) + '</b><span class="where">' + esc(x.where) + "</span></span>" + pills(x.e) + "</div>";
     RC_PICKS.push(x);
-    return '<button type="button" class="rcpk" data-rcpick="' + (RC_PICKS.length - 1) + '"><span class="w"><b>' + rcNm(x.e.n, x.e.stu) + '</b><span class="where' + (x.e.need ? " none" : "") + '">' + esc(x.where) + "</span></span>" + pills(x.e) + '<span class="chev" aria-hidden="true">›</span></button>';
+    return '<button type="button" class="rcpk" data-rcpick="' + (RC_PICKS.length - 1) + '"><span class="w"><b>' + rcNm(x.e.n, x.e.stu) + '</b><span class="where' + (x.e.need || x.walk ? " none" : "") + '">' + esc(x.where) + "</span></span>" + pills(x.e) + '<span class="chev" aria-hidden="true">›</span></button>';
   };
   var grp = function (title, sub, xs) { return xs.length ? '<p class="rcgh">' + esc(title) + (sub ? " <span>· " + esc(sub) + "</span>" : "") + '</p><div class="rcplist">' + xs.sort(byName).map(row).join("") + "</div>" : ""; };
-  var out = grp("Needs a spot", "best pick", list.filter(function (x) { return x.g === "need"; }))
+  var out = grp("Walked up", "not on a sheet", list.filter(function (x) { return x.g === "walk"; }))
+    + grp("Needs a spot", "best pick", list.filter(function (x) { return x.g === "need"; }))
     + grp(v.team, "your team", list.filter(function (x) { return x.g === "mine"; }))
     + grp("Other teams at " + (s.practice ? "practice" : s.time), "A to Z", list.filter(function (x) { return x.g === "other"; }));
   if (typedQ) {
@@ -1491,6 +1527,7 @@ function rcResults(v, q) {
     });
     if (other.length) out += '<p class="rcgh">Serving another time today</p><div class="rcplist">' + other.slice(0, 8).map(function (x) { RC_PICKS.push(x); return '<button type="button" class="rcpk" data-rcpick="' + (RC_PICKS.length - 1) + '"><span class="w"><b>' + rcNm(x.e.n, x.e.stu) + '</b><span class="where">' + esc(x.where) + '</span></span><span class="chev" aria-hidden="true">›</span></button>'; }).join("") + "</div>";
     var typed = norm(q).split(" ").length >= 2 ? rcCleanName(q) : "";
+    if (typed && list.some(function (x) { return x.walk && compact(x.walk.n) === compact(typed); })) typed = "";   // they walked up: pick them above
     out += '<p class="rcgh">Not on the list</p>' + (typed ? '<div class="rcplist"><button type="button" class="rcpk" data-rctyped="1"><span class="w"><b>' + esc(typed) + '</b><span class="where">Add the name as typed. Staff will follow up.</span></span><span class="chev" aria-hidden="true">›</span></button></div>'
       : '<p class="meta" style="margin:4px 4px 0">Type a first and last name to add someone who isn’t on any sheet.</p>');
   } else if (!list.length) out = '<p class="meta" style="margin:8px 4px">No one here.</p>';
@@ -1520,6 +1557,7 @@ function rcConfirm(v, x, typed) {
   if (l) { op.num = l.num; to = { svc: v.svc, team: v.team, num: l.num }; } else { op.id = rcNewId(); to = { svc: v.svc, team: v.team, id: op.id }; }
   var html, warn = "", checkIn = "Send " + first + " to Host Team Check-In for a printed name tag, badge and lanyard.", undo;
   if (typed) { op.name = typed; html = rcFromTo(esc(typed), "Not on any sheet", toLab); warn = "Staff will follow up after. " + checkIn; undo = { op: "unfill", svc: v.svc, team: v.team, num: op.num, id: op.id }; }
+  else if (x.walk) { op.walk = x.walk.i; op.name = x.walk.n; html = rcFromTo(esc(name), "Walked up", toLab); undo = { op: "unfill", svc: v.svc, team: v.team, num: op.num, id: op.id }; }
   else if (x.add) { op.from = x.from; html = rcFromTo(rcNm(name, x.e.stu), x.where, toLab); warn = checkIn; undo = { op: "unfill", svc: v.svc, team: v.team, num: op.num, id: op.id }; }
   else {
     var e = x.e;
@@ -1529,7 +1567,7 @@ function rcConfirm(v, x, typed) {
     if (e.k === "line" && !e.here) warn += (warn ? " " : "") + "This checks " + esc(first) + " in.";
     undo = rcBackOp(v, e, to);
   }
-  var verb = typed || x.add ? "Add" : "Move";
+  var verb = typed || x.add || x.walk ? "Add" : "Move";
   rcPop('<h2 id="rcpoph">' + verb + " " + rcNm(name, (x && x.e.stu)) + (l ? " to " + esc(l.label) : " to " + esc(t.name)) + "?</h2>" + html + (warn ? '<p class="rcwarn">' + warn + "</p>" : "")
     + '<button type="button" class="btn red big" id="rcyes">' + verb + " " + esc(first) + (l ? " Here" : "") + '</button><button type="button" class="link" data-close style="align-self:center;padding-top:0">Cancel</button>', function (bg, close) {
     bg.querySelector("#rcyes").addEventListener("click", function () {
@@ -1724,6 +1762,9 @@ function rcStaff() {
       x.rec.x.forEach(function (y) { if (y.sp == null) items.push('<button type="button" class="att" data-rcgoteam="' + esc(s.key) + "|" + esc(x.t.name) + '"><span><b>' + esc(y.n) + " needs a spot</b> on " + esc(x.t.name) + " at " + esc(when)
         + "<small>Here, waiting under Needs a Spot.</small></span><i aria-hidden=\"true\">›</i></button>"); });
     });
+    var wus = v.phase !== "over" ? rcWalkups(s, rcTeams(s.key)) : [];
+    if (wus.length) items.push('<button type="button" class="att" data-rcsvcgo="' + esc(s.key) + '"><span><b>' + wus.length + " walked up</b> at " + esc(when)
+      + "<small>Here, no spot yet. They’re first in Fill This Spot.</small></span><i aria-hidden=\"true\">›</i></button>");
     v.st.forEach(function (x) {
       var typed = []; Object.keys(x.rec.s).forEach(function (n) { var f = x.rec.s[n].f; if (f && f.m === "typed") typed.push(f.n); }); x.rec.x.forEach(function (y) { if (y.m === "typed") typed.push(y.n); });
       typed.forEach(function (n) { items.push('<button type="button" class="att" data-rcchanges="1"><span><b>' + esc(n) + " was added</b> to " + esc(x.t.name) + " at " + esc(when) + '<small class="warn">Not on any sheet. Follow up after.</small></span><i aria-hidden="true">›</i></button>'); });
@@ -1746,7 +1787,7 @@ function rcStaff() {
 
 // Day-of Changes: for each service, roll calls not finished, who didn't come, who was added and who moved.
 function rcChangeLists(s) {
-  var teams = rcTeams(s.key), out = { notDone: [], gone: [], added: [], moved: [] };
+  var teams = rcTeams(s.key), out = { notDone: [], gone: [], added: [], moved: [], walk: [] };
   allTeamsOf([s]).forEach(function (name) {
     var t = rcTeamOf(s, name); if (!t || name === "Coach") return;
     var rec = rcRec(teams, name), inTeam = function (f) { return f.m === "moved" && String(f.from || "").split(":")[0] === name; };   // moved inside the same team
@@ -1754,10 +1795,11 @@ function rcChangeLists(s) {
     t.lines.forEach(function (l) {
       var sp = rec.s[l.num] || {};
       if (sp.o && sp.o.k === "not") out.gone.push({ n: l.name, stu: l.stu, where: name + ", " + l.label });
-      var f = sp.f; if (f && !inTeam(f)) (f.m === "moved" ? out.moved : out.added).push({ n: f.n, stu: f.stu, where: name, from: f.fromLabel, typed: f.m === "typed" });
+      var f = sp.f; if (f && !inTeam(f)) (f.m === "moved" ? out.moved : out.added).push({ n: f.n, stu: f.stu, where: name, from: f.fromLabel, typed: f.m === "typed", wk: f.wk });
     });
-    rec.x.forEach(function (f) { if (!inTeam(f)) (f.m === "moved" ? out.moved : out.added).push({ n: f.n, stu: f.stu, where: name + (f.sp == null ? " (needs a spot)" : ""), from: f.fromLabel, typed: f.m === "typed" }); });
+    rec.x.forEach(function (f) { if (!inTeam(f)) (f.m === "moved" ? out.moved : out.added).push({ n: f.n, stu: f.stu, where: name + (f.sp == null ? " (needs a spot)" : ""), from: f.fromLabel, typed: f.m === "typed", wk: f.wk }); });
   });
+  out.walk = rcWalkups(s, teams).map(function (w) { return { n: w.n, where: "No spot yet. Not counted as serving." }; });
   return out;
 }
 // Who served, for Rock: only people checked in (by a leader, or their own I'm Ready to Serve! tap), anyone who filled a
@@ -1770,7 +1812,7 @@ function rcServed(s) {
     rcPeople(s, t, teams).forEach(function (e) {
       if (e.k === "away" || !(e.here || (name === "Coach" && e.k === "line" && !e.not))) return;
       if (e.k === "line") who.push(e.n === "Filled" ? "(a name this page can’t show)" : e.n + (e.stu ? " (student)" : ""));
-      else { var f = e.f || e.x; who.push(f.n + (f.stu ? " (student)" : "") + (f.m === "typed" ? " (added, not on a sheet)" : "")); }
+      else { var f = e.f || e.x; who.push(f.n + (f.stu ? " (student)" : "") + (f.m === "typed" ? (f.wk ? " (walked up, not on a sheet)" : " (added, not on a sheet)") : "")); }
     });
     if (who.length) lines.push(name + (name !== "Coach" && !rec.d ? " (roll call not finished)" : "") + ": " + who.join(", "));
   });
@@ -1778,14 +1820,14 @@ function rcServed(s) {
 }
 function rcChanges() {
   var ss = RCD.services || [];
-  var li = function (x) { return "<li>" + esc(x.n) + (x.stu ? ' <span class="spill">Student</span>' : "") + '<span class="sub">' + esc(x.where + (x.from ? " · from " + x.from : "") ) + "</span>" + (x.typed ? '<span class="tag add">Not on any sheet</span>' : "") + "</li>"; };
+  var li = function (x) { return "<li>" + esc(x.n) + (x.stu ? ' <span class="spill">Student</span>' : "") + '<span class="sub">' + esc(x.where + (x.from ? " · from " + x.from : "") ) + "</span>" + (x.typed ? '<span class="sub">' + (x.wk ? "Walked up, not on any sheet" : "Not on any sheet") + "</span>" : "") + "</li>"; };
   var sec = function (title, arr) { return arr.length ? '<p class="rch">' + esc(title) + '</p><ul class="chg">' + arr.map(li).join("") + "</ul>" : ""; };
   return rcBarHtml("Host Team Staff", "Day-of Changes") + rcMsgHtml()
     + ss.map(function (s) {
-      var c = rcChangeLists(s), any = c.notDone.length || c.gone.length || c.added.length || c.moved.length;
+      var c = rcChangeLists(s), any = c.notDone.length || c.gone.length || c.added.length || c.moved.length || c.walk.length;
       return '<section class="card"><h3 style="margin:0;font-size:19px">' + esc(s.practice ? "Practice" : s.time) + "</h3>"
         + (c.notDone.length ? '<p class="rch">Roll call not finished</p><p style="margin:2px 0 0;font-size:15px">' + esc(c.notDone.join(", ")) + "</p>" : "")
-        + sec("Didn’t come", c.gone) + sec("Added day-of", c.added)
+        + sec("Didn’t come", c.gone) + sec("Added day-of", c.added) + sec("Walked up, no spot", c.walk)
         + (c.moved.length ? '<p class="rch">Moved</p><ul class="chg">' + c.moved.map(function (x) { return "<li>" + esc(x.n) + '<span class="sub">' + esc("From " + (x.from || "another team") + " to " + x.where) + "</span></li>"; }).join("") + "</ul>" : "")
         + (any ? "" : '<p class="meta">No changes yet.</p>') + "</section>";
     }).join("")
@@ -1923,15 +1965,18 @@ function readySend(a, svc, name, tries) {
 }
 function readyTap(svc) { readySet(svc + "|" + compact(meName), Date.now()); readySend("ready", svc, meName, 0); render(); readyPop(); }
 function readyUndo(svc) { readySet(svc + "|" + compact(meName), 0); readySend("unready", svc, meName, 0); render(); }
-function readyPop() {
+// walk: a walk-up's name (Serving Today?, Add Me). They get a third step: find a coach or role leader for a spot.
+function readyPop(walk) {
   var old = document.getElementById("readypop"); if (old) old.remove();
-  var times = meToday, first = String(meName).split(" ")[0];
+  walk = typeof walk === "string" ? walk : "";   // also a click handler, which passes the click
+  var times = walk ? [] : meToday, first = String(walk || meName).split(" ")[0];
   var when = times.length ? " You’re serving " + times.map(function (t) { return '<b class="nw">' + esc(t) + "</b>"; }).join(times.length === 2 ? " and " : ", ") + " today." : "";
   var bg = document.createElement("div"); bg.id = "readypop"; bg.className = "sheetbg";
   bg.innerHTML = '<div class="sheet" role="dialog" aria-modal="true" aria-labelledby="readyh" style="text-align:left"><span class="grab" aria-hidden="true"></span><span class="chk" aria-hidden="true">✓</span>'
-    + '<div style="text-align:center"><h2 id="readyh">Thanks for being here, ' + esc(first) + '!</h2><p style="font-size:17px;font-weight:600;color:#4a3a33;margin-top:2px">Two things before you serve</p></div>'
-    + "<ol><li><i aria-hidden=\"true\">1</i><span><b>Check in at a Host Team Check-In computer</b> and get your printed name tag. Do this for every service you serve." + when + "</span></li>"
-    + "<li><i aria-hidden=\"true\">2</i><span><b>Wear your Host Team name badge and lanyard,</b> so guests and staff can tell you’re someone who can help.</span></li></ol>"
+    + '<div style="text-align:center"><h2 id="readyh">Thanks for being here, ' + esc(first) + '!</h2><p style="font-size:17px;font-weight:600;color:#4a3a33;margin-top:2px">' + (walk ? "Three" : "Two") + " things before you serve</p></div>"
+    + "<ol><li><i aria-hidden=\"true\">1</i><span><b>Check in at a Host Team Check-In computer</b> and get your printed name tag." + (walk ? "" : " Do this for every service you serve." + when) + "</span></li>"
+    + "<li><i aria-hidden=\"true\">2</i><span><b>Wear your Host Team name badge and lanyard,</b> so guests and staff can tell you’re someone who can help.</span></li>"
+    + (walk ? "<li><i aria-hidden=\"true\">3</i><span><b>Find a coach or role leader</b> to get your spot. It will show up on this page too.</span></li>" : "") + "</ol>"
     + '<button type="button" class="btn red big" id="readyok">Got It</button></div>';
   document.body.appendChild(bg);
   var close = function () { bg.remove(); };
@@ -1942,8 +1987,149 @@ function readyPop() {
 // The button appears and goes away on its own as the time comes, without a reload.
 var readySig = "";
 function readyNow() { return (DATA && DATA.services || []).map(function (s) { var w = readyWin(s); return (w.open ? 1 : 0) + "" + (w.later ? 1 : 0); }).join(""); }
-setInterval(function () { if (me && !rcView && DATA && !DATA.closed) { var sg = readyNow(); if (sg !== readySig) { readySig = sg; render(); } } }, 30000);
+setInterval(function () { if ((me || here) && !rcView && DATA && !DATA.closed) { var sg = readyNow(); if (sg !== readySig) { readySig = sg; if (!(here && document.activeElement && document.activeElement.id === "hq")) render(); } } }, 30000);
 rcLoad();
+
+// ---- Serving Today? (Dec 7): the sign at Host Team Check-In opens this page (?here). One box: "What's your name?" ----
+// Names on that service's sheets show up as they type. Tapping your name is I'm Ready to Serve! (a student's name just
+// shows the reminder: their leader checks them in). Anyone else taps Add Me: a walk-up. They get the same reminder plus
+// "find a coach or role leader", wait on this page, and see their spot here once a leader gives them one. Name only.
+var here = false, hereSvc = "", hereQ = "", hereErr = "", hereBusy = false, WALK_KEY = "christmasTeams.walk", PHONE_KEY = "christmasTeams.phone", walkAsk = 0;
+function walkGet() { try { var w = JSON.parse(localStorage.getItem(WALK_KEY) || "null"); return w && w.svc && w.id && w.n ? w : null; } catch (e) { return null; } }
+function walkPut(w) { try { if (w) localStorage.setItem(WALK_KEY, JSON.stringify(w)); else localStorage.removeItem(WALK_KEY); } catch (e) {} }
+function phoneId() {
+  var v = ""; try { v = localStorage.getItem(PHONE_KEY) || ""; } catch (e) {}
+  if (!/^[a-z0-9]{8,24}$/.test(v)) { v = ("p" + Date.now().toString(36) + Math.random().toString(36).slice(2, 10)).slice(0, 24); try { localStorage.setItem(PHONE_KEY, v); } catch (e) {} }
+  return v;
+}
+// The services to offer now: in the I'm Ready to Serve! window (an hour before huddle until 90 minutes after the start),
+// and not more than 15 minutes in, so someone at the 4:00 huddle isn't asked about 2:30.
+function hereOpen() { var t = Date.now(); return (DATA.services || []).filter(function (s) { return s.date === rcToday() && readyWin(s).open && rcAt(s.date, s.time) + 15 * 60000 > t; }); }
+// Two open at once: the one that hasn't started yet (someone at the 4:00 huddle at 3:55 is serving 4:00, not 5:30).
+function hereDefault(open) { var t = Date.now(), next = open.filter(function (s) { return rcAt(s.date, s.time) > t; })[0]; return (next || open[open.length - 1]).key; }
+function hereSvcOf(k) { return (DATA.services || []).filter(function (s) { return s.key === k; })[0]; }
+// Everyone on this service's sheets whose name fits what's typed. A student's line has only a first name, so it fits on that.
+function hereMatches(s, q) {
+  var w = norm(q).split(" ").filter(Boolean), out = [], seen = {};
+  if (norm(q).replace(/ /g, "").length < 2) return out;
+  var fits = function (nn, words) { return words.every(function (x) { return nn.split(" ").some(function (y) { return y.indexOf(x) === 0; }); }); };
+  s.teams.forEach(function (t) { t.lines.forEach(function (l) {
+    if (!l.name || l.name === "Filled") return;
+    persons(l.name).forEach(function (p) {
+      var nn = norm(p), k = compact(p);
+      if (seen[k] || !(l.hid ? fits(nn, w.slice(0, 1)) : fits(nn, w))) return;
+      seen[k] = 1; out.push({ n: p, t: t, l: l, stu: l.stu, hid: l.hid });
+    });
+  }); });
+  return out.sort(function (a, b) { return byLast(norm(a.n), norm(b.n)); });
+}
+function hereResults(s) {
+  var ms = hereMatches(s, hereQ), typed = rcCleanName(hereQ), two = typed && norm(typed).split(" ").length >= 2;
+  var exact = ms.some(function (x) { return !x.hid && compact(x.n) === compact(hereQ); });
+  HERE_PICKS = ms.slice(0, 6);
+  var rows = HERE_PICKS.map(function (x, i) {
+    return '<button type="button" class="mt" data-hpick="' + i + '"><span class="w"><b>' + rcNm(x.n, x.stu) + "</b><span>" + esc(x.t.name) + " · " + rcLab(x.l.label, x.l.leader) + '</span></span><span class="chev" aria-hidden="true">›</span></button>';
+  }).join("");
+  var add = "";
+  if (two && !exact) add = (ms.length ? '<p class="none">Not you? You can still add your name.</p>' : '<p class="none">' + esc(typed) + " isn’t on a " + esc(s.time) + " team yet. That’s OK!</p>")
+    + '<button type="button" class="btn red add" id="hadd"' + (hereBusy ? " disabled" : "") + ">" + (hereBusy ? "Adding…" : "Add Me") + "</button>";
+  else if (!ms.length && norm(hereQ).replace(/ /g, "").length >= 2) add = '<p class="none">Keep typing your first and last name.</p>';
+  return (rows ? '<div class="mlist">' + rows + "</div>" : "") + add + (hereErr ? '<p class="err" role="alert">' + esc(hereErr) + "</p>" : "");
+}
+var HERE_PICKS = [];
+function hereDraw() {
+  var s = hereSvcOf(hereSvc), box = document.getElementById("hres"); if (!s || !box) return;
+  box.innerHTML = hereResults(s);
+  Array.prototype.forEach.call(box.querySelectorAll("[data-hpick]"), function (b) { b.addEventListener("click", function () { herePick(s, HERE_PICKS[+b.getAttribute("data-hpick")]); }); });
+  var a = document.getElementById("hadd"); if (a) a.addEventListener("click", function () { hereAdd(s, rcCleanName(hereQ)); });
+}
+// Their own name: open their spots and tap I'm Ready to Serve! for them (the same reminder pops up).
+function herePick(s, x) {
+  if (!x) return;
+  if (x.hid) { meName = x.n; meToday = [s.time]; readyPop(); return; }   // students: no I'm Ready button; their leader checks them in
+  here = false; hereQ = ""; showMe(x.n);
+  if (!readyMap()[s.key + "|" + compact(meName)]) readyTap(s.key); else readyPop();
+}
+function hereAdd(s, name) {
+  if (!name || hereBusy) return;
+  hereBusy = true; hereErr = ""; hereDraw();
+  var fail = function (why) {
+    hereBusy = false;
+    hereErr = why === "listed" ? "You’re already on a team at " + s.time + ". Tap your name above." : why === "name" ? "Type your first and last name."
+      : why === "full" || why === "time" ? "Find a coach or role leader at Host Team Check-In. They can add you." : "That didn’t send. Check your signal and try again.";
+    hereDraw();
+  };
+  rcCall({ a: "walk", svc: s.key, name: name, id: phoneId() }, function (d) {
+    if (!d.ok) { fail(d.why); return; }
+    hereBusy = false; hereQ = ""; walkPut({ svc: d.svc, id: d.id, n: d.n, at: Date.now() }); render(); window.scrollTo(0, 0); readyPop(d.n);
+  }, function () { fail("net"); });
+}
+// A walk-up waiting for a spot, or the spot a leader gave them (the same spot card everyone else has).
+function walkCard(w, s) {
+  if (w.placed) {
+    var t = rcTeamOf(s, w.placed.team), l = t && t.lines.filter(function (y) { return y.label === w.placed.label; })[0];
+    if (t) {
+      CAL = []; MAPV = [];
+      var x = { s: s, t: t, l: { label: w.placed.label, leader: false, num: l ? l.num : 0, name: w.n } };
+      var yes = '<div class="ready"><p class="yes" role="status"><b>✓ Your leader knows you’re here</b>Added at ' + esc(rcClock(w.at)) + "</p></div>";
+      var card = spotCard(x).replace("</p><dl>", "</p>" + yes + "<dl>").replace(/<div class="acts">[\s\S]*<\/div><\/section>$/, "</section>");
+      return '<section class="card me"><span class="kick">Your spot</span><h2>' + esc(w.n) + '</h2><p class="meta">Thank you for serving!</p></section>' + card;
+    }
+  }
+  return '<section class="card wu"><span class="kick">' + esc(rcKick(s)) + "</span><h2>" + esc(w.n) + "</h2>"
+    + '<div class="ready"><p class="yes" role="status"><b>✓ Your leaders know you’re here</b>Find a coach or role leader to get your spot.</p>'
+    + '<div class="two"><button type="button" class="link" id="walkagain">See the Reminder Again</button><button type="button" class="link" id="walkfix" style="color:var(--muted)">Not Your Name?</button></div></div></section>';
+}
+// Has a leader given them a spot? Asks every 20 seconds while the page is on screen.
+function walkCheck() {
+  var w = walkGet(); if (!here || !w || w.placed || !onScreen() || Date.now() - walkAsk < 15000) return;
+  walkAsk = Date.now();
+  rcCall({ a: "walkstat", svc: w.svc, id: w.id }, function (d) {
+    var now = walkGet(); if (!d.ok || !now || now.id !== w.id) return;
+    if (d.placed) { now.placed = d.placed; walkPut(now); render(); }
+    else if (d.gone) { walkPut(null); render(); }
+  }, function () {});
+}
+setInterval(walkCheck, 5000);
+document.addEventListener("visibilitychange", function () { walkAsk = 0; walkCheck(); });
+function hereClosed() {
+  var t = Date.now(), nx = (DATA.services || []).filter(function (s) { return s.date === rcToday() && rcAt(s.date, s.huddle) - 3600000 > t; })[0];
+  return '<section class="card wu"><span class="kick">Serving Today?</span><h2>' + (nx ? "Check back soon" : "No service right now") + "</h2>"
+    + '<p class="meta" style="margin-top:6px">' + (nx ? "This page opens an hour before each team huddle. The next one is for the " + esc(nx.time) + " service, at " + esc(rcClock(rcAt(nx.date, nx.huddle) - 3600000)) + "." : "This page opens an hour before each team huddle on Christmas service days.") + "</p>"
+    + '<button type="button" class="btn" id="hteams" style="width:100%;margin-top:14px">See Everyone’s Spots</button></section>';
+}
+function renderHere() {
+  document.getElementById("filters").classList.add("hide"); document.querySelector(".find").classList.add("hide"); document.getElementById("backbar").classList.add("hide");
+  meName = "";
+  var main = document.getElementById("main"), w = walkGet(), ws = w && hereSvcOf(w.svc);
+  if (w && (!ws || Date.now() > rcAt(ws.date, ws.time) + 90 * 60000)) { walkPut(null); w = null; }   // that service is over
+  if (w) {
+    main.innerHTML = walkCard(w, ws);
+    var ag = document.getElementById("walkagain"); if (ag) ag.addEventListener("click", function () { readyPop(w.n); });
+    var fx = document.getElementById("walkfix"); if (fx) fx.addEventListener("click", function () { hereQ = w.n; hereSvc = w.svc; walkPut(null); render(); });
+    Array.prototype.forEach.call(main.querySelectorAll("[data-smt]"), function (b) { b.addEventListener("click", function () { toggleMap(b); }); });
+    Array.prototype.forEach.call(main.querySelectorAll("[data-mapv]"), function (b) { b.addEventListener("click", function (e) { e.stopPropagation(); if (!b.closest(".smap.fail")) openMap(+b.getAttribute("data-mapv")); }); });
+    walkCheck();
+    return;
+  }
+  var open = hereOpen();
+  if (!open.length) {
+    main.innerHTML = hereClosed();
+    document.getElementById("hteams").addEventListener("click", function () { here = false; setAddress(""); render(); window.scrollTo(0, 0); });
+    return;
+  }
+  if (!open.some(function (s) { return s.key === hereSvc; })) hereSvc = hereDefault(open);
+  var s = hereSvcOf(hereSvc);
+  main.innerHTML = '<section class="card wu"><span class="kick">' + esc(rcKick(s)) + "</span><h2>What’s your name?</h2>"
+    + (open.length > 1 ? '<div class="tch" role="group" aria-label="Service">' + open.map(function (o) { return '<button type="button" class="chip" data-hsvc="' + esc(o.key) + '" aria-pressed="' + (o.key === hereSvc) + '">' + esc(o.time) + "</button>"; }).join("") + "</div>" : "")
+    + '<label for="hq" class="vh">Your first and last name</label><input type="text" id="hq" placeholder="First and last name" autocomplete="name" autocapitalize="words" autocorrect="off" spellcheck="false" value="' + esc(hereQ) + '">'
+    + '<div id="hres"></div></section>';
+  var inp = document.getElementById("hq");
+  inp.addEventListener("input", function () { hereQ = inp.value; hereErr = ""; hereDraw(); });
+  inp.addEventListener("keydown", function (e) { if (e.key === "Enter") { var a = document.getElementById("hadd"); if (a) a.click(); else if (HERE_PICKS.length === 1) herePick(s, HERE_PICKS[0]); } });
+  Array.prototype.forEach.call(main.querySelectorAll("[data-hsvc]"), function (b) { b.addEventListener("click", function () { hereSvc = b.getAttribute("data-hsvc"); hereErr = ""; render(); }); });
+  hereDraw();
+}
 
 function render() {
   if (rcView && RC) { rcRender(); return; }   // Team Roll Call screens
@@ -1957,6 +2143,8 @@ function render() {
     if (location.search) setAddress("");   // no name left in the address bar
     return;
   }
+  document.querySelector("footer").classList.toggle("hide", here);   // Serving Today? has its own next step
+  if (here) { renderHere(); return; }
   var q = document.getElementById("q").value.trim();
   document.getElementById("filters").classList.toggle("hide", !!q || !!me);
   document.querySelector(".find").classList.toggle("hide", !!me && !q);   // no search bar on a personal page
@@ -2076,6 +2264,7 @@ function start() {
   cur = WANT === "ALL" ? "ALL" : DATA.services.some(function (s) { return s.key === WANT; }) ? WANT : defaultKey();
   team = allTeams().filter(function (n) { return WANT_TEAM && slug(n) === WANT_TEAM; })[0] || "";
   me = String(WANT_ME || "").replace(/\s+/g, " ").trim().slice(0, 80);
+  here = WANT_HERE && !me;
   render();
 }
 if (WANT_CODE) {
