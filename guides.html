@@ -104,13 +104,30 @@ footer .hbtn span{font-size:13px;color:var(--muted);overflow-wrap:anywhere}
 .teams button[aria-selected="true"]{background:var(--red);color:#fff}
 .teams button:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
 .card.toc{margin:0 0 12px;padding:12px 16px;border-top:0}
-@media print{.pick{display:none}}</style>
+@media print{.pick{display:none}}
+.who h2{margin:0 0 4px;font-size:21px;line-height:1.25}
+.who p{margin:0}
+.who input{display:block;width:100%;min-height:48px;margin:12px 0 0;padding:10px 14px;border:1px solid #cdbd98;border-radius:12px;background:#fff;color:var(--ink);font:inherit;font-size:16px;-webkit-appearance:none;appearance:none}
+.who input:focus{outline:3px solid var(--gold);outline-offset:1px}
+.wmsg{margin:12px 0 0 !important;color:var(--muted)}
+.whom{margin-top:14px;padding-top:12px;border-top:1px solid var(--line)}
+.whom:first-child{margin-top:10px;padding-top:0;border-top:0}
+.whom h3{margin:0 0 2px;font-size:17px;line-height:1.3}
+.wspots{list-style:none;margin:0;padding:0}
+.wspots li{padding:6px 0}
+.wspots b{display:block;color:var(--maroon)}
+.wspots .nw{white-space:nowrap}
+.wacts{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:6px}
+.btn.ghost{background:#fff;color:var(--red);cursor:pointer}
+.wlink{display:inline-flex;align-items:center;min-height:44px;padding:0 4px;color:var(--red);font-weight:600;text-decoration:none}
+@media print{.who{display:none}}</style>
 </head>
 <body>
 <header><p class="kicker">Life.Church Edmond · Host Team</p><h1>Christmas Guides</h1></header>
 <div id="backbar" role="navigation" aria-label="Back"><a class="back" id="back" href="./">‹ Christmas Teams</a></div>
 <main>
-<section class="card pick"><h2 id="pickh">Which team are you serving on?</h2><p>Read your team’s guide before your first Christmas service. Thank you for serving!</p>
+<section class="card who" id="whocard" role="search" aria-labelledby="whoh"><h2 id="whoh">Find Your Spot</h2><p>Search for your name to see your Christmas service times.</p><input type="search" id="who" aria-label="Your name" placeholder="First and last name" autocomplete="off" autocorrect="off" autocapitalize="words" spellcheck="false"><div id="whoout" aria-live="polite"></div></section>
+<section class="card pick"><h2 id="pickh">See Your Team Info</h2><p>Read your team’s guide before your first Christmas service. Thank you for serving!</p>
 <div class="teams" role="tablist" aria-labelledby="pickh"><button type="button" role="tab" id="tab-usher" aria-controls="p-usher" aria-selected="false" tabindex="0">Usher</button><button type="button" role="tab" id="tab-greeter" aria-controls="p-greeter" aria-selected="false" tabindex="-1">Greeter</button><button type="button" role="tab" id="tab-hospitality" aria-controls="p-hospitality" aria-selected="false" tabindex="-1">Hospitality</button><button type="button" role="tab" id="tab-parking" aria-controls="p-parking" aria-selected="false" tabindex="-1">Parking</button><button type="button" role="tab" id="tab-prep" aria-controls="p-prep" aria-selected="false" tabindex="-1">Prep</button><button type="button" role="tab" id="tab-candle-coordinator" aria-controls="p-candle-coordinator" aria-selected="false" tabindex="-1">Candle Coordinator</button><button type="button" role="tab" id="tab-team-hospitality-coordinator" aria-controls="p-team-hospitality-coordinator" aria-selected="false" tabindex="-1">Team Hospitality Coordinator</button><button type="button" role="tab" id="tab-teardown-and-reset" aria-controls="p-teardown-and-reset" aria-selected="false" tabindex="-1">Teardown & Reset</button><button type="button" role="tab" id="tab-coach" aria-controls="p-coach" aria-selected="false" tabindex="-1">Coach</button><button type="button" role="tab" id="tab-role-leader" aria-controls="p-role-leader" aria-selected="false" tabindex="-1">Role Leader</button><button type="button" role="tab" id="tab-staff" aria-controls="p-staff" aria-selected="false" tabindex="-1">Staff</button></div></section>
 <div class="panel" id="p-usher" role="tabpanel" aria-labelledby="tab-usher" data-help="" hidden><nav class="card toc" aria-label="On this page"><span class="kick">On this page</span><a href="#usher-christmas">Christmas Ushering <svg class="down" width="16" height="16" viewBox="0 0 16 16" aria-hidden="true"><path d="M8 2.5v11M3.5 9l4.5 4.5 4.5-4.5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></a><a href="#usher-order">Christmas Order of Service <svg class="down" width="16" height="16" viewBox="0 0 16 16" aria-hidden="true"><path d="M8 2.5v11M3.5 9l4.5 4.5 4.5-4.5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></a><a href="#usher-seating">Additional Seating <svg class="down" width="16" height="16" viewBox="0 0 16 16" aria-hidden="true"><path d="M8 2.5v11M3.5 9l4.5 4.5 4.5-4.5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></a><a href="#usher-guide">Guide to Ushering <svg class="down" width="16" height="16" viewBox="0 0 16 16" aria-hidden="true"><path d="M8 2.5v11M3.5 9l4.5 4.5 4.5-4.5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></a></nav><section class="card doc" id="usher-christmas"><h2>Christmas Ushering</h2><p>Welcome to Christmas! You’re ushering at one or more of our Christmas services. Here’s what you need to know to be fully prepared.</p><h3>Your Assigned Section</h3><p>At each service you serve, you’ll own a section of the auditorium for the whole service. As the usher for your section, you’ll:</p><ol><li>Help guests find seats in your section.</li><li>Keep a mental note of how many seats you have left as the auditorium begins to fill.</li><li>Pass offering buckets for your section at offering time.</li><li>Help light candles for your section at the end of the service.</li><li>Help pick up any trash after the auditorium empties.</li></ol><figure class="zoom"><img class="zoom plain" data-i="0" alt="Auditorium map of the usher sections, A through J"><button type="button" class="zbtn">Enlarge map <svg width="18" height="18" viewBox="0 0 18 18" aria-hidden="true"><path d="M11 2.5h4.5V7M7 15.5H2.5V11M15.5 2.5 10.5 7.5M2.5 15.5l5-5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></button></figure><ul class="key"><li><b>Red 1 to 4:</b> welcome areas. Ushers here greet guests as they enter the auditorium, ask how many people are in their group, then send them to an usher who seats them.</li><li><b>L and R:</b> the left and right sides of a section, so you can say exactly where open seats are.</li><li><b>Orange star:</b> where ushers exit with the buckets after the offering is collected.</li></ul><h3>Lighting Candles 🕯️</h3><p>At the end of each service, we’ll have our candlelit moment while singing “Silent Night.” You’ll light candles for the section you seated and passed buckets for. Candle lighters are in a basket at Host Team Check-in.</p></section>
 <section class="card doc" id="usher-order"><h2>Christmas Order of Service</h2><ol class="oos"><li class="s" style="--m:0"><time></time><div><b>Huddle</b><span class="tag">Serving</span></div></li><li class="s" style="--m:18"><time>0:00</time><div><b>Worship</b><span class="tag">Serving</span></div></li><li class="s" style="--m:5"><time>0:18</time><div><b>Welcome &amp; Giving</b><span class="tag">Serving</span></div></li><li class="l" style="--m:35"><time>0:23</time><div><b>Message</b><span class="tag">Christmas Lounge Hangout Time</span><small>Count your section at 0:30, then come to the Lounge.</small></div></li><li class="s end" style="--m:0"><time>0:58</time><div><b>Close</b><span class="tag">Serving</span><small>Serve until the next volunteer arrives or most guests exit</small></div></li></ol></section>
@@ -199,8 +216,82 @@ footer .hbtn span{font-size:13px;color:var(--muted);overflow-wrap:anywhere}
     e.preventDefault(); show(a.getAttribute("data-tab"));
     var to = document.getElementById(a.getAttribute("data-to") || "p-" + a.getAttribute("data-tab")); if (to) to.scrollIntoView();
   });
-  var t = qs.get("t"); if (t) show(t);
+  window.openTeam = show;
+  // go2.lc (BL.INK) adds a "/" to the end of the query (?t=usher/), so it is dropped.
+  var t = String(qs.get("t") || "").replace(/\/+$/, ""); if (t) show(t);
   if (location.hash) { var h = document.getElementById(location.hash.slice(1)); if (h) h.scrollIntoView(); }
+})();</script>
+<script>(function(){
+  var URL = "https://script.google.com/macros/s/AKfycbxQh7Fpin-4T6veKJG9H_hzHCWuzQEfNu4X5tfmKr3e6fP0fDewqMp8mh4uZlJWYfBn/exec", card = document.getElementById("whocard"), box = document.getElementById("who"), out = document.getElementById("whoout");
+  var DATA = null, state = "loading";
+  var TAB = { "Parking": "parking", "Greeter": "greeter", "Usher": "usher", "Hospitality": "hospitality", "Prep": "prep", "Coach": "coach",
+    "Candle Coordinators": "candle-coordinator", "Team Hospitality Coordinator": "team-hospitality-coordinator", "Teardown & Reset": "teardown-and-reset" };
+  function esc(s) { return String(s == null ? "" : s).replace(/[&<>"']/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]; }); }
+  function norm(s) { return String(s || "").normalize("NFD").replace(/[̀-ͯ]/g, "").toLowerCase().replace(/['’‘`]/g, "").replace(/[^a-z\s]/g, " ").replace(/\s+/g, " ").trim(); }
+  function compact(s) { return norm(s).replace(/ /g, ""); }
+  // A couple's cell ("Jim & Mary Smith") is two people (same as the Teams page).
+  function persons(cell) {
+    var ps = String(cell || "").split(/\s*(?:&|\+|\/|\band\b)\s*/i).map(function (p) { return p.replace(/\s+/g, " ").trim(); }).filter(Boolean);
+    if (ps.length < 2) return [String(cell || "").replace(/\s+/g, " ").trim()];
+    var tail = ps[ps.length - 1].split(" ");
+    return ps.map(function (p) { return p.indexOf(" ") < 0 && tail.length > 1 ? p + " " + tail[tail.length - 1] : p; });
+  }
+  function dayOverAt(iso) { var p = String(iso).split("-"); return Date.UTC(+p[0], +p[1] - 1, +p[2] + 1, 6); }
+  function prune(d) {
+    if (!d || d.closed || !d.services) return d;
+    var t = Date.now(), left = d.services.filter(function (s) { return t < dayOverAt(s.date); });
+    return left.length ? (left.length === d.services.length ? d : { updated: d.updated, services: left }) : { updated: d.updated, closed: true, services: [] };
+  }
+  function svcName(s) { return (s.day === "Christmas Eve" ? "Christmas Eve, Dec 24" : s.day) + ", " + s.time; }
+  function nb(h) { return String(h).replace(/\d{1,2}:\d\d [AP]M|Dec \d+/g, '<span class="nw">$&</span>'); }
+  // A label that already names the team reads alone ("Parking Leader", "Host Team Coach", "Learning Center Usher");
+  // otherwise the team comes first ("Usher, Section A").
+  function what(t, l) {
+    var lab = String(l.label || "").trim(), b = norm(t.name).split(" ")[0].replace(/s$/, "");
+    return !lab ? t.name : norm(lab).split(" ").some(function (x) { return x.replace(/s$/, "") === b; }) ? lab : t.name + ", " + lab;
+  }
+  function tabName(k) { var b = document.getElementById("tab-" + k); return b ? b.textContent : ""; }
+  function load() {
+    state = "loading"; draw();
+    var x = new XMLHttpRequest(), over = false, no = function () { if (!over) { over = true; state = "failed"; draw(); } };
+    x.open("GET", URL + "?format=json&t=" + Date.now()); x.timeout = 8000;
+    x.onload = function () { if (over) return; var d; try { if (x.status !== 200) throw 0; d = JSON.parse(x.responseText); if (!d || !d.services) throw 0; } catch (e) { return no(); } over = true; DATA = prune(d); state = DATA.closed ? "closed" : "ok"; draw(); };
+    x.onerror = no; x.ontimeout = no; x.onabort = no; x.send();
+  }
+  function draw() {
+    if (DATA && !DATA.closed) { DATA = prune(DATA); if (DATA.closed) state = "closed"; }
+    if (state === "closed") { card.hidden = true; return; }
+    var w = norm(box.value).split(" ").filter(Boolean);
+    if (!w.length || w.join("").length < 2) { out.innerHTML = ""; return; }
+    if (state === "loading") { out.innerHTML = '<p class="wmsg">Loading names…</p>'; return; }
+    if (state === "failed") { out.innerHTML = '<p class="wmsg">Couldn’t load the names. Check your signal, then tap Try Again.</p><div class="wacts"><button type="button" class="btn ghost" id="whoretry">Try Again</button></div>'; return; }
+    function fits(name) { var n = norm(name); return !!n && w.every(function (x) { return n.split(" ").some(function (p) { return p.indexOf(x) === 0; }); }); }
+    var by = {}, order = [];
+    DATA.services.forEach(function (s) { (s.teams || []).forEach(function (t) { (t.lines || []).forEach(function (l) {
+      if (!l.name || l.hid || l.name === "Filled" || !fits(l.name)) return;
+      var ps = persons(l.name), mine = ps.filter(fits);
+      (mine.length ? mine : ps).forEach(function (n) { var k = compact(n); if (!by[k]) { by[k] = { name: n, spots: [] }; order.push(k); } by[k].spots.push({ s: s, t: t, l: l }); });
+    }); }); });
+    if (!order.length) { out.innerHTML = '<p class="wmsg">No one by that name on the sheets yet.</p>'; return; }
+    out.innerHTML = order.slice(0, 6).map(function (k) {
+      var p = by[k], tabs = [];
+      p.spots.forEach(function (x) { var g = /^hospitality prep/i.test(x.l.label || "") ? "hospitality" : TAB[x.t.name]; if (g && tabs.indexOf(g) < 0) tabs.push(g); });
+      if (tabs.indexOf("coach") < 0 && p.spots.some(function (x) { return x.l.leader; })) tabs.push("role-leader");
+      // The name heading shows only when it adds something: not when it's exactly what was typed (say each thing once).
+      return '<div class="whom">' + (k === compact(box.value) ? "" : "<h3>" + esc(p.name) + "</h3>") + '<ul class="wspots">' + p.spots.map(function (x) {
+        return "<li><b>" + nb(esc(svcName(x.s))) + "</b><span>" + esc(what(x.t, x.l)) + " · " + nb(esc(x.l.arrive ? "Arrive " + x.l.arrive : "Huddle " + x.s.huddle)) + "</span></li>";
+      }).join("") + '</ul><div class="wacts">' + tabs.map(function (g) { return '<button type="button" class="btn ghost" data-open="' + g + '">' + esc(tabName(g)) + " Guide</button>"; }).join("")
+        + '<a class="wlink" href="./?me=' + encodeURIComponent(p.name).replace(/%20/g, "+") + '">Open Your Spots and Maps ›</a></div></div>';
+    }).join("");
+  }
+  box.addEventListener("input", draw);
+  out.addEventListener("click", function (e) {
+    if (e.target.id === "whoretry") { load(); return; }
+    var b = e.target.closest && e.target.closest("[data-open]"); if (!b) return;
+    var k = b.getAttribute("data-open"); window.openTeam(k);
+    var p = document.getElementById("p-" + k); if (p) p.scrollIntoView({ behavior: "smooth", block: "start" });
+  });
+  load();
 })();</script>
 </body>
 </html>
