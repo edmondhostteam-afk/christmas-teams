@@ -342,6 +342,57 @@ body.rcmode #filters,body.rcmode .find,body.rcmode footer,body.rcmode #backbar,b
 .svcst .chev{color:var(--red);font-weight:700}
 ul.chg li{display:block;padding:6px 0;font-size:15px;font-weight:600}
 ul.chg .sub{display:block;font-size:13px;font-weight:400;color:var(--muted)}
+/* Open Spots (Dec 9, 2026): a second tab with how many spots are still open, by team and service, and no names at all.
+   Counts come from the script (need from the Targets tab, open = need minus adults, the Workbench's own count). */
+.vtabs{display:flex;gap:8px;padding:12px var(--gut) 0}
+.vtabs button{flex:1 1 0;min-height:44px;padding:9px 8px;border-radius:999px;border:1px solid var(--line);background:var(--card);color:var(--ink);font:inherit;font-size:15px;font-weight:600;cursor:pointer;white-space:nowrap}
+.vtabs button[aria-pressed="true"]{background:var(--maroon);border-color:var(--maroon);color:#fff}
+body.spotsmode #filters,body.spotsmode .find,body.spotsmode footer,body.spotsmode #backbar{display:none}
+body.spotsmode main{padding-top:12px;padding-bottom:calc(120px + env(safe-area-inset-bottom,0px))}
+body.closed .vtabs,body.rcmode .vtabs{display:none}
+.osbig{display:flex;align-items:baseline;gap:8px;margin:0}
+.osbig b{font-size:40px;line-height:1;color:var(--red);letter-spacing:-.02em;font-variant-numeric:tabular-nums}
+.osbig span{font-size:18px;font-weight:600}
+.ossub{margin:6px 0 12px;color:var(--muted);font-size:15px}
+.osbar{height:10px;border-radius:999px;background:var(--bar);overflow:hidden}
+.osbar i{display:block;height:100%;border-radius:999px;background:var(--gold)}
+.osbar.sm{height:6px}
+.oslede{margin:12px 0 0;font-size:16px}
+.osh{margin:22px 0 8px;font-size:13px;font-weight:700;letter-spacing:.05em;text-transform:uppercase;color:#5f5049}
+.oshelp{margin:-4px 0 10px;font-size:14px;color:var(--muted)}
+.osneed{display:flex;align-items:center;gap:12px;padding:12px 0;border-top:1px solid var(--line)}
+.osneed:first-child{border-top:0;padding-top:2px}
+.osneed .n{flex:0 0 auto;width:26px;height:26px;border-radius:50%;background:#f6ecd2;color:var(--red);font-weight:700;font-size:14px;display:grid;place-items:center}
+.osneed .t{flex:1 1 auto;min-width:0}
+.osneed .t b{display:block;font-size:17px}
+.osneed .t small{display:block;font-size:14px;color:var(--muted)}
+.osneed .o{flex:0 0 auto;text-align:right}
+.osneed .o b{display:block;font-size:22px;line-height:1;color:var(--red);font-variant-numeric:tabular-nums}
+.osneed .o small,.osteam .o small{font-size:12px;color:var(--muted)}
+.osday{margin:14px 0 6px;font-size:15px;font-weight:700}
+.osday:first-child{margin-top:0}
+.ossvc{padding:12px 0;border-top:1px solid var(--line)}
+.ossvc.first{border-top:0;padding-top:0}
+.ossvc .top{display:flex;align-items:baseline;gap:8px;margin-bottom:6px}
+.ossvc .top b{font-size:17px}
+.ossvc .pill{background:#f6ecd2;color:#6b4a00}
+.ossvc .top .open{margin-left:auto;font-weight:700;color:var(--red);font-variant-numeric:tabular-nums;white-space:nowrap}
+.ossvc .top .open.done,.osteam .o.done{color:var(--ok)}
+.ossvc .most{margin:8px 0 0;font-size:14px;color:var(--muted)}
+.ossvc .most b{color:var(--ink);font-weight:600;white-space:nowrap}
+.osteam{display:flex;gap:12px;padding:12px 0;border-top:1px solid var(--line)}
+.osteam:first-child{border-top:0;padding-top:2px}
+.osteam .t{flex:1 1 auto;min-width:0}
+.osteam .t b{font-size:17px}
+.osteam .t p{margin:2px 0 4px;font-size:14px;color:var(--muted)}
+.osteam .t a{display:inline-block;padding:4px 0;font-size:14px;font-weight:600;color:var(--red);text-decoration:none}
+.osteam .o{flex:0 0 auto;text-align:right;font-size:20px;font-weight:700;color:var(--red);font-variant-numeric:tabular-nums}
+.osteam .o small{display:block;font-weight:400}
+.osnote{font-size:13px;color:var(--muted);margin:6px 2px 12px}
+.oscta{position:fixed;left:0;right:0;bottom:0;z-index:5;padding:12px var(--gut) calc(12px + env(safe-area-inset-bottom,0px));background:rgba(239,228,200,.96);border-top:1px solid var(--line);-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px)}
+.oscta .osgo{display:block;text-align:center;background:var(--red);color:#fff;text-decoration:none;font-weight:700;font-size:17px;padding:14px;border-radius:14px}
+.oscta p{margin:6px 0 0;text-align:center;font-size:13px;color:var(--muted)}
+.oscta p a{color:var(--red);font-weight:600;text-decoration:none}
 </style>
 </head>
 <body class="loading">
@@ -350,6 +401,7 @@ ul.chg .sub{display:block;font-size:13px;font-weight:400;color:var(--muted)}
   <div class="row"><h1>Christmas Teams</h1><button class="refresh hide" id="refresh" type="button">Try Again</button></div>
   <p id="updated" class="status hide" role="status"></p>
 </header>
+<nav class="vtabs hide" id="vtabs" aria-label="Christmas Teams pages"><button type="button" id="vt-who" aria-pressed="true">Who’s Serving</button><button type="button" id="vt-spots" aria-pressed="false">Open Spots</button></nav>
 <div id="backbar" class="hide" role="navigation" aria-label="Back"><button type="button" class="back" id="backme">‹ Back to Your Spots</button></div>
 <div class="find" role="search"><input type="search" id="q" placeholder="Find a name" aria-label="Find a name" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false"></div>
 <div id="filters" role="region" aria-label="Filters">
@@ -369,6 +421,7 @@ var WANT = String(new URLSearchParams(location.search).get("s") || "").toUpperCa
 var WANT_TEAM = String(new URLSearchParams(location.search).get("t") || "").toLowerCase().replace(/[^a-z]+/g, "");
 var WANT_ME = String(new URLSearchParams(location.search).get("me") || "").replace(/\/+$/, "");   // ?me=Jane+Smith opens that person's spots
 var WANT_HERE = /[?&]here\b/i.test(location.search);   // ?here opens Serving Today? (the sign at Host Team Check-In). The GitHub copy reads it from its address.
+var WANT_SPOTS = /[?&]spots\b/i.test(location.search);   // ?spots opens the Open Spots tab. The GitHub copy reads it from its address.
 var SHARE_BASE = "https://go2.lc/htchristmasteams";   // Share my Schedule sends the short link (go2.lc redirects here)
 (function () { var s = location.search, c = s.replace(/(\/|%2F)+$/i, "").replace(/%20/g, "+"); if (c !== s) { try { history.replaceState(null, "", location.pathname + c + location.hash); } catch (e) {} } })();   // the link volunteers get
 var me = "";        // the name whose spots are showing, or "" for the usual page
@@ -2131,6 +2184,82 @@ function renderHere() {
   hereDraw();
 }
 
+// Open Spots (Dec 9, 2026). No names: only counts. Each team at each service has need and open from the script (need from
+// the Workbench Data sheet's Targets tab, open = need minus the adults on the team, never below 0). Coach spots aren't
+// counted here. A service whose sheet couldn't be read is left out and named.
+var spots = false;
+var SIGNUP_LINK = "https://go2.lc/edmhtchristmas";
+var OS_BLURB = {
+  "Parking": "Guide guests from the street to an open spot.",
+  "Hospitality": "Serve hot chocolate, sugar cookies and coffee in the lobby.",
+  "Greeter": "Open the door and give every guest a warm first welcome.",
+  "Usher": "Own a section of the auditorium and help guests find a seat.",
+  "Candle Coordinators": "Keep the candle stations stocked for the candlelight moment.",
+  "Prep": "Get everything ready before guests arrive, so every team can focus on them."
+};
+var OS_DAY = { Tue: "Tuesday", Wed: "Wednesday", Thu: "Thursday" };
+function osDay(s) { return s.day === "Christmas Eve" ? "Christmas Eve, Dec 24" : s.day.replace(/^(\w+),/, function (m, d) { return (OS_DAY[d] || d) + ","; }); }
+function osCounted(t) { return t.need != null && t.name !== "Coach"; }
+function spotsData() {
+  var svcs = [], skipped = [], byTeam = {}, pairs = [], any = false;
+  DATA.services.forEach(function (s, si) {
+    if (unread(s)) { skipped.push(s); return; }
+    var x = { s: s, need: 0, filled: 0, open: 0, teams: [] };
+    s.teams.forEach(function (t) {
+      if (!osCounted(t)) return;
+      any = true;
+      x.need += t.need; x.open += t.open; x.filled += t.need - t.open;
+      x.teams.push(t);
+      byTeam[t.name] = (byTeam[t.name] || 0) + t.open;
+      if (t.open > 0) pairs.push({ s: s, si: si, t: t });
+    });
+    svcs.push(x);
+  });
+  var order = allTeams();
+  pairs.sort(function (a, b) { return b.t.open - a.t.open || (a.t.need - a.t.open) / a.t.need - (b.t.need - b.t.open) / b.t.need || a.si - b.si || order.indexOf(a.t.name) - order.indexOf(b.t.name); });
+  return { svcs: svcs, skipped: skipped, byTeam: byTeam, top: pairs.slice(0, 6), any: any };
+}
+function renderSpots() {
+  var d = spotsData();
+  if (!d.any) return '<section class="card"><p class="empty">' + (d.skipped.length ? "The team sheets couldn’t be read right now. This page updates on its own once they can." : "Open spots show up here soon. Check back in a few minutes.") + "</p></section>";
+  var need = 0, filled = 0, open = 0, days = {}, dayOrder = [];
+  d.svcs.forEach(function (x) {
+    need += x.need; filled += x.filled; open += x.open;
+    var k = osDay(x.s); if (!days[k]) { days[k] = { open: 0, list: [] }; dayOrder.push(k); } days[k].open += x.open; days[k].list.push(x);
+  });
+  var pct = need ? Math.round(100 * filled / need) : 0, most = dayOrder.slice().sort(function (a, b) { return days[b].open - days[a].open; })[0];
+  var n = d.svcs.length, h = '<h2 class="vh">Open Spots</h2><section class="card" aria-labelledby="ossum"><p class="osbig" id="ossum"><b>' + open + "</b><span>" + (open === 1 ? "spot" : "spots") + " still open</span></p>"
+    + '<p class="ossub">' + filled + " of " + need + " filled across " + (n === 1 ? "1 Christmas service" : n + " Christmas services") + "</p>"
+    + '<div class="osbar" role="img" aria-label="' + pct + '% filled"><i style="width:' + pct + '%"></i></div>'
+    + '<p class="oslede">' + (open ? esc(most.replace(/, Dec \d+$/, "")) + " needs you most. Every spot you take is a guest who gets a warm welcome." : "Every spot is filled. Thank you for serving this Christmas!") + "</p></section>";
+  if (d.top.length) h += '<h2 class="osh">Biggest Needs Right Now</h2><section class="card">' + d.top.map(function (x, i) {
+    return '<div class="osneed"><span class="n" aria-hidden="true">' + (i + 1) + '</span><span class="t"><b>' + esc(x.t.name) + "</b><small>" + nb(esc(x.s.day + ", " + x.s.time)) + '</small></span><span class="o"><b>' + x.t.open + "</b><small>open</small></span></div>";
+  }).join("") + "</section>";
+  h += '<h2 class="osh">By Service</h2><section class="card">' + dayOrder.map(function (k) {
+    return '<p class="osday">' + nb(esc(k)) + "</p>" + days[k].list.map(function (x, i) {
+      var p = x.need ? Math.round(100 * x.filled / x.need) : 0, top = x.teams.filter(function (t) { return t.open > 0; }).sort(function (a, b) { return b.open - a.open; }).slice(0, 3);
+      return '<div class="ossvc' + (i ? "" : " first") + '"><div class="top"><b>' + esc(x.s.time) + "</b>" + (x.s.peak ? '<span class="pill">Busiest</span>' : "")
+        + '<span class="open' + (x.open ? "" : " done") + '">' + (x.open ? x.open + " open" : "Filled") + "</span></div>"
+        + '<div class="osbar sm" role="img" aria-label="' + p + '% filled"><i style="width:' + p + '%"></i></div>'
+        + (top.length ? '<p class="most">Most needed: ' + top.map(function (t) { return "<b>" + esc(t.name) + " " + t.open + "</b>"; }).join(" · ") + "</p>" : "") + "</div>";
+    }).join("");
+  }).join("") + "</section>";
+  var teams = Object.keys(OS_BLURB).filter(function (t) { return d.byTeam[t] != null; }).sort(function (a, b) { return d.byTeam[b] - d.byTeam[a] || allTeams().indexOf(a) - allTeams().indexOf(b); });
+  if (teams.length) h += '<h2 class="osh">The Teams</h2><p class="oshelp">Not sure where you fit? Here’s what each team does.</p><section class="card">' + teams.map(function (t) {
+    var o = d.byTeam[t], g = TRAIN[t] ? TRAIN_BASE + TRAIN[t][0] + "-guide.html" : "";
+    return '<div class="osteam"><div class="t"><b>' + esc(t) + "</b><p>" + esc(OS_BLURB[t]) + "</p>" + (g ? '<a href="' + g + '">What You’ll Do <span aria-hidden="true">›</span></a>' : "") + "</div>"
+      + '<div class="o' + (o ? "" : " done") + '">' + (o ? o + "<small>open</small>" : "Filled") + "</div></div>";
+  }).join("") + "</section>";
+  h += '<p class="osnote">Counts come from the team sheets and update every few minutes. Coach spots aren’t counted here.'
+    + (d.skipped.length ? " The " + d.skipped.map(function (s) { return esc(svcName(s)); }).join(" and ") + (d.skipped.length === 1 ? " sheet" : " sheets") + " couldn’t be read, so " + (d.skipped.length === 1 ? "it isn’t" : "they aren’t") + " counted yet." : "") + "</p>";
+  return h + '<div class="oscta"><a class="osgo" href="' + SIGNUP_LINK + '">Sign Up to Serve</a><p>Already serving? <a href="' + SIGNUP_LINK + '">Add another service</a></p></div>';
+}
+function setSpots(on) {
+  spots = on; document.getElementById("q").value = "";
+  if (on) { me = ""; fromMe = ""; }
+  setAddress(on ? "?spots" : ""); render(); window.scrollTo(0, 0);
+}
+
 function render() {
   if (rcView && RC) { rcRender(); return; }   // Team Roll Call screens
   document.body.classList.remove("rcmode"); rcQrRelease();
@@ -2144,7 +2273,15 @@ function render() {
     return;
   }
   document.querySelector("footer").classList.toggle("hide", here);   // Serving Today? has its own next step
+  // The two tabs show on the usual page and on Open Spots (not on someone's spots, Serving Today? or a team opened from them).
+  var tabsOn = !here && !me && !fromMe;
+  document.getElementById("vtabs").classList.toggle("hide", !tabsOn);
+  document.body.classList.toggle("spotsmode", spots && tabsOn);
+  document.getElementById("vt-who").setAttribute("aria-pressed", String(!(spots && tabsOn)));
+  document.getElementById("vt-spots").setAttribute("aria-pressed", String(spots && tabsOn));
+  document.querySelector("header h1").textContent = spots && tabsOn ? "Where We Need You" : "Christmas Teams";
   if (here) { renderHere(); return; }
+  if (spots && tabsOn) { document.getElementById("main").innerHTML = renderSpots(); setStatus(); return; }
   var q = document.getElementById("q").value.trim();
   document.getElementById("filters").classList.toggle("hide", !!q || !!me);
   document.querySelector(".find").classList.toggle("hide", !!me && !q);   // no search bar on a personal page
@@ -2183,6 +2320,8 @@ function render() {
 function load(data) { DATA = prune(data); if (DATA.closed) { render(); return; } if (cur !== "ALL" && !DATA.services.some(function (s) { return s.key === cur; })) cur = defaultKey(); if (team && allTeams().indexOf(team) < 0) team = ""; render(); }
 
 document.getElementById("q").addEventListener("input", render);
+document.getElementById("vt-who").addEventListener("click", function () { if (spots) setSpots(false); });
+document.getElementById("vt-spots").addEventListener("click", function () { if (!spots) setSpots(true); });
 document.getElementById("ftoggle").addEventListener("click", function () { setFilters(!filtersOpen); });
 // The Google Site copy fetches the data (no Google sign-in goes with it, so the multi-account bug can't block it).
 // Gives up after 8 seconds (Dec 1: was 20). The script answers in 1 to 2 seconds, so a request still waiting after 8 is
@@ -2265,6 +2404,7 @@ function start() {
   team = allTeams().filter(function (n) { return WANT_TEAM && slug(n) === WANT_TEAM; })[0] || "";
   me = String(WANT_ME || "").replace(/\s+/g, " ").trim().slice(0, 80);
   here = WANT_HERE && !me;
+  spots = WANT_SPOTS && !me && !here;
   render();
 }
 if (WANT_CODE) {
