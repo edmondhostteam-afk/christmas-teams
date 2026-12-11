@@ -1608,7 +1608,7 @@ function rcConfirm(v, x, typed) {
   var name = typed || x.e.n, first = rcFirst(name), toLab = t.name + " · " + (l ? l.label : "Needs a Spot");
   var op = { op: "fill", svc: v.svc, team: v.team }, to;
   if (l) { op.num = l.num; to = { svc: v.svc, team: v.team, num: l.num }; } else { op.id = rcNewId(); to = { svc: v.svc, team: v.team, id: op.id }; }
-  var html, warn = "", checkIn = "Send " + first + " to Host Team Check-In for a printed name tag, badge and lanyard.", undo;
+  var html, warn = "", checkIn = "Send " + esc(first) + " to Host Team Check-In for a printed name tag, badge and lanyard.", undo;
   if (typed) { op.name = typed; html = rcFromTo(esc(typed), "Not on any sheet", toLab); warn = "Staff will follow up after. " + checkIn; undo = { op: "unfill", svc: v.svc, team: v.team, num: op.num, id: op.id }; }
   else if (x.walk) { op.walk = x.walk.i; op.name = x.walk.n; html = rcFromTo(esc(name), "Walked up", toLab); undo = { op: "unfill", svc: v.svc, team: v.team, num: op.num, id: op.id }; }
   else if (x.add) { op.from = x.from; html = rcFromTo(rcNm(name, x.e.stu), x.where, toLab); warn = checkIn; undo = { op: "unfill", svc: v.svc, team: v.team, num: op.num, id: op.id }; }
@@ -1979,7 +1979,7 @@ function rcSheet(svc, team, err) {
   bg.addEventListener("click", function (e) { if (e.target === bg) close(); });
   bg.querySelector("#rccancel").addEventListener("click", close);
   var submit = function () {
-    var c = input.value.replace(/\D+/g, ""); if (c.length < 4) { bg.querySelector("#rcerr").textContent = "Enter the 4-digit code."; return; }
+    var c = input.value.replace(/\D+/g, ""); if (c.length < 6) { bg.querySelector("#rcerr").textContent = "Enter the whole code. It’s at least 6 digits."; return; }
     go.disabled = true; go.textContent = "Checking…";
     rcUnlock(c, function (why) {
       go.disabled = false; go.textContent = "Start Roll Call";
@@ -2013,7 +2013,7 @@ function readyBlock(x) {
   return '<div class="ready"><button type="button" class="go2" data-ready="' + esc(x.s.key) + '">I’m Ready to Serve!</button><p class="hint">Tap when you arrive so your leader knows.</p></div>';
 }
 function readySend(a, svc, name, tries) {
-  rcCall({ a: a, svc: svc, name: name }, function (d) { if (!d.ok && d.why === "busy" && tries < 3) setTimeout(function () { readySend(a, svc, name, tries + 1); }, 5000); },
+  rcCall({ a: a, svc: svc, name: name, id: phoneId() }, function (d) { if (!d.ok && d.why === "busy" && tries < 3) setTimeout(function () { readySend(a, svc, name, tries + 1); }, 5000); },
     function () { if (tries < 3) setTimeout(function () { readySend(a, svc, name, tries + 1); }, 5000); });
 }
 function readyTap(svc) { readySet(svc + "|" + compact(meName), Date.now()); readySend("ready", svc, meName, 0); render(); readyPop(); }
