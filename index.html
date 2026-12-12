@@ -298,6 +298,23 @@ body.rcmode #filters,body.rcmode .find,body.rcmode footer,body.rcmode #backbar,b
 .sheet ol li{display:flex;gap:12px;align-items:flex-start;padding:12px 14px;border:0;border-radius:14px;background:#fbf1d6;font-size:16px;line-height:1.4}
 .sheet ol li i{flex:none;display:inline-flex;align-items:center;justify-content:center;width:30px;height:30px;border-radius:50%;background:var(--red);color:#fff;font-style:normal;font-size:16px;font-weight:700}
 .ready{margin-top:12px}
+/* I'm Flexible (Dec 12, 2026): a card under someone's spots, then a bottom sheet of questions. */
+.flex h3{margin:0;font-size:18px;line-height:1.3}
+.flex.ask{border:2px solid var(--red)}
+.flex p{margin:6px 0 0;font-size:15px}
+.flex .btn{width:100%;margin-top:12px}
+.fxq{font-size:16px;font-weight:700;margin-top:6px!important}
+.fxo{display:flex;align-items:center;gap:12px;width:100%;min-height:52px;padding:10px 14px;border-radius:12px;border:1px solid var(--line);background:#fff;color:var(--ink);font:inherit;font-size:16px;text-align:left;cursor:pointer}
+.fxo i{flex:none;width:20px;height:20px;border-radius:50%;border:2px solid #b9a99c;box-sizing:border-box}
+.fxo.box i{border-radius:5px}
+.fxo[aria-pressed="true"]{border-color:var(--red);background:#fbf1ee;font-weight:600}
+.fxo[aria-pressed="true"] i{border:6px solid var(--red)}
+.fxo.box[aria-pressed="true"] i{border:2px solid var(--red);background:var(--red)}
+.fxchips{display:flex;flex-wrap:wrap;gap:8px}
+.fxchip{min-height:44px;padding:8px 14px;border-radius:999px;border:1px solid var(--line);background:#fff;color:var(--ink);font:inherit;font-size:15px;font-weight:600;cursor:pointer}
+.fxchip[aria-pressed="true"]{background:var(--maroon);border-color:var(--maroon);color:#fff}
+.fxfoot{display:flex;justify-content:space-between;align-items:center;gap:12px;padding-top:12px;border-top:1px solid var(--line)}
+.fxfoot .btn.red[disabled]{background:#d9c9c2;border-color:#d9c9c2;cursor:default}
 .ready .go2{margin-bottom:6px}
 .ready .hint{margin:0;font-size:14px;color:var(--muted)}
 .ready .yes{background:#e3efe6;border-radius:12px;padding:12px 14px;color:var(--ok);font-size:16px}
@@ -801,6 +818,82 @@ function spotCard(x) {
       : '<button type="button" class="btn" data-svc="' + esc(x.s.key) + '" data-team="' + esc(x.t.name) + '">See the Team ›</button>') + "</div></section>";
 }
 
+// I'm Flexible (Dec 12, 2026; Daniel): someone with a regular service spot can say they'd move to where they're needed.
+// Each answer goes to the script (rcFlex_ in RollCall.gs), which adds a row to the Workbench Data sheet's Flexible tab; the
+// Workbench uses each person's latest row. This phone remembers its own answers, so the card says thanks next time.
+// Only regular service spots count (fxCounts, shared with the script): not leader or coach spots, not prep or teardown shifts.
+var FX_KEY = "christmasTeams.flex", FX_TEAMS = ["Parking", "Greeter", "Usher", "Hospitality"], FX = null;
+function fxAll() { try { var a = JSON.parse(localStorage.getItem(FX_KEY) || "{}"); return a && typeof a === "object" ? a : {}; } catch (e) { return {}; } }
+function fxGet(name) { return fxAll()[compact(name)] || null; }
+function fxSet(name, v) { var a = fxAll(); if (v) a[compact(name)] = v; else delete a[compact(name)]; try { localStorage.setItem(FX_KEY, JSON.stringify(a)); } catch (e) {} }
+function fxElig(p) { return p.spots.filter(function (x) { return fxCounts(x.t.name, x.l); }); }
+function fxOwn(el) { var o = []; el.forEach(function (x) { if (FX_TEAMS.indexOf(x.t.name) >= 0 && o.indexOf(x.t.name) < 0) o.push(x.t.name); }); return o; }
+function fxJoin(a) { return a.length < 2 ? a.join("") : a.slice(0, -1).join(", ") + " and " + a[a.length - 1]; }
+function fxSvcs(el) { var o = []; el.forEach(function (x) { if (!o.some(function (y) { return y.s.key === x.s.key; })) o.push(x); }); return o; }
+function fxSameText(own) { return "Another spot on the " + own.join(" or ") + " team"; }
+function fxSummary(a, el) {
+  var sv = fxSvcs(el), mine = sv.filter(function (x) { return a.svcs.indexOf(x.s.key) >= 0; });
+  var where = a.where === "any" ? "Any team" : a.where === "team" ? fxSameText(fxOwn(el)) : fxJoin(a.teams);
+  // One spot: the spot card above already says when, so the summary is only where.
+  return where + (sv.length < 2 ? "" : mine.length === sv.length ? ", at both of your services" : mine.length ? ", at your " + svcName(mine[0].s) + " service" : "") + ".";
+}
+function flexCard(p) {
+  var el = fxElig(p); if (!el.length) return "";
+  var a = fxGet(p.name), nm = ' data-fx="' + esc(p.name) + '"';
+  if (!a) return '<section class="card flex ask"><h3>Open to serving where we need you?</h3>'
+    + '<p style="color:#5e4f48">Some teams still have open spots. Tell us how flexible you are, and we may move you to where you’re needed most.</p>'
+    + '<button type="button" class="btn red" id="fxgo"' + nm + ">I’m Flexible</button></section>";
+  return '<section class="card flex"><h3>Thanks for being flexible!</h3><p>' + esc(fxSummary(a, el)) + "</p>"
+    + '<p class="meta">' + (a.ask === "yes" ? "We’ll let you know if we move you." : "We’ll ask you before we move you.") + " A new spot shows up on this page.</p>"
+    + '<button type="button" class="btn" id="fxgo"' + nm + ">Change My Answers</button>"
+    + '<p style="color:#5e4f48;font-size:14px;margin-top:12px">Could you serve at another service too? <a href="' + SIGNUP_LINK + '" style="color:var(--red);font-weight:700;text-decoration:none">Add a Service ›</a></p></section>';
+}
+// The questions, in a bottom sheet. Nothing saves until Save.
+function flexPop(name) {
+  var found = findMe(name).exact; if (!found) return;
+  var el = fxElig(found), own = fxOwn(el), sv = fxSvcs(el), had = fxGet(found.name);
+  FX = had ? JSON.parse(JSON.stringify(had)) : { where: "", teams: [], ask: "", svcs: sv.map(function (x) { return x.s.key; }) };
+  var old = document.getElementById("fxpop"); if (old) old.remove();
+  var bg = document.createElement("div"); bg.id = "fxpop"; bg.className = "sheetbg";
+  document.body.appendChild(bg);
+  var close = function () { bg.remove(); var b = document.getElementById("fxgo"); if (b) try { b.focus(); } catch (e) {} };
+  var busy = false, err = "";
+  var opt = function (k, v, label, on, box) { return '<button type="button" class="fxo' + (box ? " box" : "") + '" data-' + k + '="' + esc(v) + '" aria-pressed="' + (on ? "true" : "false") + '"><i aria-hidden="true"></i><span>' + esc(label) + "</span></button>"; };
+  var ready = function () { return FX.where && FX.ask && FX.svcs.length && (FX.where !== "some" || FX.teams.length); };
+  var draw = function () {
+    var w = (own.length ? [["team", fxSameText(own)]] : []).concat([["any", "Any team"], ["some", "Only some teams"]]);
+    bg.innerHTML = '<div class="sheet" role="dialog" aria-modal="true" aria-labelledby="fxh"><span class="grab" aria-hidden="true"></span><h2 id="fxh">How flexible are you?</h2>'
+      + (sv.length === 1 && found.spots.length > 1 ? '<p style="color:#5e4f48">This is for your ' + esc(svcName(sv[0].s)) + " spot.</p>" : "")
+      + '<p class="fxq">Where could you serve?</p>' + w.map(function (o) { return opt("fxw", o[0], o[1], FX.where === o[0]); }).join("")
+      + (FX.where === "some" ? '<div class="fxchips">' + FX_TEAMS.map(function (t) { return '<button type="button" class="fxchip" data-fxt="' + esc(t) + '" aria-pressed="' + (FX.teams.indexOf(t) >= 0) + '">' + esc(t) + "</button>"; }).join("") + "</div>" : "")
+      + '<p class="fxq">Can we move you without asking first?</p>' + opt("fxa", "yes", "Yes, just let me know", FX.ask === "yes") + opt("fxa", "ask", "Please ask me first", FX.ask === "ask")
+      + (sv.length > 1 ? '<p class="fxq">For which services?</p>' + sv.map(function (x) { return opt("fxs", x.s.key, svcName(x.s), FX.svcs.indexOf(x.s.key) >= 0, true); }).join("") : "")
+      + (had ? '<button type="button" class="link" id="fxnone" style="align-self:flex-start">I’m Not Flexible After All</button>' : "")
+      + '<p class="err" role="alert">' + esc(err) + "</p>"
+      + '<div class="fxfoot"><button type="button" class="btn" data-close>Cancel</button><button type="button" class="btn red" id="fxsave"' + (ready() && !busy ? "" : " disabled") + ">" + (busy ? "Saving…" : "Save") + "</button></div></div>";
+    var on = function (sel, fn) { Array.prototype.forEach.call(bg.querySelectorAll(sel), function (b) { b.addEventListener("click", function () { fn(b); draw(); var f = bg.querySelector('[data-' + sel.slice(6, -1) + '="' + b.getAttribute(sel.slice(1, -1)) + '"]'); if (f) try { f.focus(); } catch (e) {} }); }); };
+    on("[data-fxw]", function (b) { FX.where = b.getAttribute("data-fxw"); });
+    on("[data-fxa]", function (b) { FX.ask = b.getAttribute("data-fxa"); });
+    on("[data-fxt]", function (b) { var t = b.getAttribute("data-fxt"), i = FX.teams.indexOf(t); if (i >= 0) FX.teams.splice(i, 1); else FX.teams.push(t); FX.teams.sort(function (a, b) { return FX_TEAMS.indexOf(a) - FX_TEAMS.indexOf(b); }); });
+    on("[data-fxs]", function (b) { var k = b.getAttribute("data-fxs"), i = FX.svcs.indexOf(k); if (i >= 0) FX.svcs.splice(i, 1); else FX.svcs.push(k); });
+    Array.prototype.forEach.call(bg.querySelectorAll("[data-close]"), function (b) { b.addEventListener("click", close); });
+    var send = function (ans) {
+      busy = true; err = ""; draw();
+      rcCall({ a: "flex", id: phoneId(), name: found.name, where: ans.where, teams: ans.teams, ask: ans.ask, svcs: ans.svcs }, function (d) {
+        busy = false;
+        if (d.ok) { fxSet(found.name, ans.where === "none" ? null : ans); close(); render(); return; }
+        err = d.why === "busy" ? "Lots of people are saving right now. Try again in a minute." : d.why === "name" ? "We don’t see you on the sheets right now. Try again later." : "That didn’t save. Check your signal and try again.";
+        draw();
+      }, function () { busy = false; err = "That didn’t save. Check your signal and try again."; draw(); });
+    };
+    var sb = bg.querySelector("#fxsave"); sb.addEventListener("click", function () { if (ready() && !busy) send(FX); });
+    var nb2 = bg.querySelector("#fxnone"); if (nb2) nb2.addEventListener("click", function () { if (!busy) send({ where: "none", teams: [], ask: "", svcs: [] }); });
+  };
+  bg.addEventListener("click", function (e) { if (e.target === bg) close(); });
+  draw();
+  try { bg.querySelector(".fxo").focus(); } catch (e) {}
+}
+
 // Before You Serve: a training page per team on the Teams site, listed inside the name card (GitHub Pages; the Apps Script copy links there too).
 // Built by training/build-training.js. Hospitality Prep lines get the Hospitality page.
 var TRAIN_BASE = "https://edmondhostteam-afk.github.io/christmas-teams/";
@@ -856,6 +949,7 @@ function renderMe() {
     + trainCard(spots, p.name)
     + "</section>"
     + spots.map(spotCard).join("")
+    + flexCard(p)
     + (others.length ? '<section class="card also"><p class="meta" style="margin:0">Also on the sheets: ' + esc(others.map(function (c) { return c.name + " (" + c.spots.length + (c.spots.length === 1 ? " spot" : " spots") + ")"; }).join(", "))
       + ". Is this you too?</p>" + others.map(function (c) { return '<button type="button" class="btn pickme" data-also="' + esc(c.name) + '">Yes, Add ' + esc(c.name) + "’s Spots</button>"; }).join("") + "</section>" : "");
 }
@@ -1109,6 +1203,7 @@ function rcApply(svcs, teams, p, stamp) {
   } else return { ok: false, why: "ask" };
   return { ok: true, touched: Object.keys(touched) };
 }
+function fxCounts(team, line) { return !!line && !line.leader && !line.hid && ["Coach", "Prep", "Teardown & Reset"].indexOf(team) < 0; }
 var WANT_CODE = String(new URLSearchParams(location.search).get("code") || "").replace(/\D+/g, "").slice(0, 8);   // ?code=4731 from the Huddle QR code (the GitHub copy reads it from its address)
 var RC_KEY = "christmasTeams.rc", RCQ_KEY = "christmasTeams.rcq", READY_KEY = "christmasTeams.ready";
 var RC = null;                                   // { code, role, day, until } once a code works on this phone today
@@ -2292,6 +2387,7 @@ function render() {
   Array.prototype.forEach.call(document.querySelectorAll("[data-team]"), function (b) { b.addEventListener("click", function () { openTeamFromMe(b.getAttribute("data-svc"), b.getAttribute("data-team")); }); });
   var x = document.getElementById("notme"); if (x) x.addEventListener("click", function () { leaveMe(); render(); window.scrollTo(0, 0); });
   var sh = document.getElementById("share"); if (sh) sh.addEventListener("click", shareMe);
+  var fg = document.getElementById("fxgo"); if (fg) fg.addEventListener("click", function () { flexPop(fg.getAttribute("data-fx")); });
   Array.prototype.forEach.call(document.querySelectorAll("[data-also]"), function (b) { b.addEventListener("click", function () { addAlso(b.getAttribute("data-also")); }); });
   var fm = document.getElementById("findme"); if (fm) fm.addEventListener("click", function () { leaveMe(); var q = document.getElementById("q"); q.value = fm.getAttribute("data-q"); render(); window.scrollTo(0, 0); try { q.focus(); } catch (e) {} });
   Array.prototype.forEach.call(document.querySelectorAll("[data-unsave]"), function (b) { b.addEventListener("click", function () { unsave(b.getAttribute("data-unsave")); render(); }); });
