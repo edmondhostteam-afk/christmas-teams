@@ -54,6 +54,8 @@ header .status.warn{display:inline-block;padding:4px 10px;border-radius:8px;back
 .srow .chev{color:var(--red);font-weight:700}
 .team h3 + ul{margin-top:6px}   /* a team page has no bar under the name */
 .back.up{margin:-1px 0 1px}   /* the same gap above and below "‹ All Teams" */
+/* Dec 22, 2026 (Daniel): in roll call, ‹ All Teams, ‹ Staff View and ‹ Back were too small to notice. They are buttons there. */
+body.rcmode .back.up{display:inline-flex;align-items:center;min-height:48px;margin:0 0 14px;padding:0 20px 0 16px;border:2px solid var(--red);border-radius:999px;background:#fff;font-size:17px;font-weight:700}
 .chips.tchips{padding-top:0}
 .tchips .chip{min-height:44px;padding:9px 14px;border-radius:999px}
 .chip.all{font-weight:600}
