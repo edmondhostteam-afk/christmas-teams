@@ -53,9 +53,6 @@ header .status.warn{display:inline-block;padding:4px 10px;border-radius:8px;back
 .srow .ct{flex:0 0 auto;font-size:17px;font-weight:700;font-variant-numeric:tabular-nums}
 .srow .chev{color:var(--red);font-weight:700}
 .team h3 + ul{margin-top:6px}   /* a team page has no bar under the name */
-.back.up{margin:-1px 0 1px}   /* the same gap above and below "‹ All Teams" */
-/* Dec 22, 2026 (Daniel): in roll call, ‹ All Teams, ‹ Staff View and ‹ Back were too small to notice. They are buttons there. */
-body.rcmode .back.up{display:inline-flex;align-items:center;min-height:48px;margin:0 0 14px;padding:0 20px 0 16px;border:2px solid var(--red);border-radius:999px;background:#fff;font-size:17px;font-weight:700}
 .chips.tchips{padding-top:0}
 .tchips .chip{min-height:44px;padding:9px 14px;border-radius:999px}
 .chip.all{font-weight:600}
@@ -106,14 +103,17 @@ footer .hbtn span{font-size:13px;color:var(--muted);overflow-wrap:anywhere}
 .saved .sname{flex:1 1 auto;min-width:0;min-height:48px;background:none;border:0;padding:0;text-align:left;font:inherit;font-size:17px;font-weight:600;color:var(--red);cursor:pointer;overflow-wrap:anywhere}
 .saved .sx{flex:0 0 auto;width:44px;height:44px;margin-right:-10px;background:none;border:0;border-radius:999px;color:var(--muted);font:inherit;font-size:18px;cursor:pointer}
 #backbar{padding:12px var(--gut) 0}
-#backbar .back{padding:0;margin:0}
+#backbar .back{margin:0}
+#notme{margin:12px 0}
 .me h2{margin:2px 0 0;font-size:22px;line-height:1.25}
 .me .kick{display:block;font-size:12px;font-weight:700;letter-spacing:.05em;text-transform:uppercase;color:var(--muted)}
 .acts{display:grid;grid-template-columns:repeat(auto-fit,minmax(128px,1fr));gap:8px;margin-top:12px}
 .acts .btn{font-size:14px;padding:8px 10px;white-space:nowrap}
 .btn{display:inline-flex;align-items:center;justify-content:center;min-height:44px;padding:8px 14px;border-radius:999px;border:1px solid var(--line);background:#fff;color:var(--ink);font:inherit;font-size:15px;font-weight:600;text-decoration:none;cursor:pointer}
 .btn.red{background:var(--red);border-color:var(--red);color:#fff}
-.back{display:block;background:none;border:0;padding:0 0 10px;margin:-4px 0 4px;min-height:44px;color:var(--red);font:inherit;font-size:16px;font-weight:600;cursor:pointer;text-align:left}
+/* Dec 23, 2026 (Daniel): every back link (‹ See Everyone, ‹ All Teams, ‹ Back to Your Spots, roll call's) is a button you can see,
+   always above the card, never in it. */
+.back{display:flex;align-items:center;width:fit-content;max-width:100%;min-height:48px;margin:0 0 14px;padding:8px 20px 8px 16px;border:2px solid var(--red);border-radius:999px;background:#fff;color:var(--red);font:inherit;font-size:17px;font-weight:700;cursor:pointer;text-align:left}
 .link{background:none;border:0;padding:10px 0 0;min-height:44px;color:var(--red);font:inherit;font-size:15px;font-weight:600;cursor:pointer;text-align:left}
 .spot h3{margin:0;font-size:18px;line-height:1.3}
 .spot .hud{display:flex;align-items:baseline;justify-content:space-between;gap:10px;margin:10px 0 2px;padding:10px 12px;border-radius:10px;background:#f6ecd2;font-size:15px;color:var(--ink)}
@@ -370,6 +370,7 @@ ul.chg .sub{display:block;font-size:13px;font-weight:400;color:var(--muted)}
 /* Open Spots (Dec 9, 2026): a second tab with how many spots are still open, by team and service, and no names at all.
    Counts come from the script (need from the Targets tab, open = need minus adults, the Workbench's own count). */
 .vtabs{display:flex;gap:8px;padding:12px var(--gut) 0}
+.vtabs.hide{display:none}   /* .vtabs comes after .hide, so it needs its own */
 .vtabs button{flex:1 1 0;min-height:44px;padding:9px 8px;border-radius:999px;border:1px solid var(--line);background:var(--card);color:var(--ink);font:inherit;font-size:15px;font-weight:600;cursor:pointer;white-space:nowrap}
 .vtabs button[aria-pressed="true"]{background:var(--maroon);border-color:var(--maroon);color:#fff}
 body.spotsmode #filters,body.spotsmode .find,body.spotsmode footer,body.spotsmode #backbar{display:none}
@@ -923,12 +924,12 @@ function trainCard(spots, name) {
 }
 
 // Back to the usual page. The phone keeps the name, so Saved schedules there brings them back.
-var BACK = '<button type="button" class="back" id="notme">‹ See Everyone’s Spots</button>';
+var BACK = '<button type="button" class="back" id="notme">‹ See Everyone</button>';
 // Close matches someone said were also them ("Is this you too?"), shown with the exact person's spots.
 var also = { who: "", names: [] };
 function confirmCard(close) {
   var last = norm(me).split(" ").pop() || "";
-  return '<section class="card me">' + BACK + '<span class="kick">Your spots</span><h2>' + (close.length === 1 ? "Is this you?" : "Which one are you?") + "</h2>"
+  return BACK + '<section class="card me"><span class="kick">Your spots</span><h2>' + (close.length === 1 ? "Is this you?" : "Which one are you?") + "</h2>"
     + close.map(function (p) { return '<button type="button" class="btn pickme" data-me="' + esc(p.name) + '">' + esc(p.name) + " (" + p.spots.length + (p.spots.length === 1 ? " spot" : " spots") + ")</button>"; }).join("")
     + '<button type="button" class="link" id="findme" data-q="' + esc(last.length >= 2 ? last : "") + '">Not You? Search by Name ›</button>'
     + "</section>";
@@ -937,7 +938,7 @@ function renderMe() {
   CAL = []; MAPV = []; meName = "";
   var found = findMe(me);
   if (!found.exact && found.close.length) return confirmCard(found.close);   // never open someone else's spots on a guess
-  if (!found.exact) return '<section class="card me">' + BACK + '<span class="kick">Your spots</span><h2>' + esc(me) + "</h2>"
+  if (!found.exact) return BACK + '<section class="card me"><span class="kick">Your spots</span><h2>' + esc(me) + "</h2>"
     + '<p class="meta">' + (DATA.past ? "We don’t see you on the sheets for the services still ahead. Past days no longer show here." : "We don’t see you on the sheets yet. If you signed up, you may not be placed yet. Check back soon,")
     + (DATA.past ? " Questions? Reach out" : " or reach out") + ' to the staff at <a href="mailto:edmondhostteamteam@life.church" style="color:var(--red);font-weight:600">edmondhostteamteam@life.church</a>.</p>'
     + "</section>";
@@ -950,7 +951,7 @@ function renderMe() {
   var others = found.close.filter(function (c) { if (mine.indexOf(compact(c.name)) < 0) return true; added.push(c); spots = spots.concat(c.spots); return false; });
   spots.sort(function (a, b) { return a.i - b.i; });
   var n = spots.length;
-  return '<section class="card me">' + BACK + "<h2>" + esc(p.name) + "</h2>"
+  return BACK + '<section class="card me"><h2>' + esc(p.name) + "</h2>"
     + (added.length ? '<p class="meta" style="margin-top:2px">Also on the sheets as ' + esc(added.map(function (c) { return c.name; }).join(", ")) + "</p>" : "")
     + '<p class="meta">' + n + (n === 1 ? " spot" : " spots") + " this Christmas. Thank you for serving!</p>"
     + '<div class="acts">' + (n > 1 ? calLink(spots, "Add All to Calendar", "red") : "") + '<button type="button" class="btn" id="share">Share My Schedule</button></div>'
